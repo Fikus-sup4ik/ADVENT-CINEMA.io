@@ -1,5 +1,5 @@
 /*!
- * ADVENT CINEMA 2026 — Lampa Holiday Advent Calendar Plugin (v2.4.0)
+ * ADVENT CINEMA 2026 — Lampa Holiday Advent Calendar Plugin (v2.5.0)
  * ANDRPROD Snowy Logo | 100x Upgraded Gift Opening VFX | 31 TMDB Movies | Pure ES5
  */
 (function () {
@@ -17,11 +17,11 @@
 var AC_CONFIG = {
     PLUGIN_ID: 'advent_cinema_2026',
     PLUGIN_NAME: 'ADVENT CINEMA 2026',
-    VERSION: '2.4.0',
+    VERSION: '2.5.0',
     YEAR: 2026,
     MONTH_INDEX: 11, // December (0-indexed: 11)
     TOTAL_DAYS: 31,
-    STYLE_ID: 'advent-cinema-2026-styles-v240',
+    STYLE_ID: 'advent-cinema-2026-styles-v250',
     STORAGE_STATE_KEY: 'advent_cinema_2026_state_v2',
     STORAGE_TMDB_KEY: 'advent_cinema_2026_tmdb_cache_v2',
     TMDB_CACHE_TTL_MS: 14 * 24 * 60 * 60 * 1000, // 14 days
@@ -31,7 +31,8 @@ var AC_CONFIG = {
         musicVolume: 12,         // 10-15% default per spec
         sfxEnabled: true,
         sfxVolume: 60,
-        holidayMode: true
+        holidayMode: true,
+        hideCartoons: false
     }
 };
 
@@ -53,6 +54,7 @@ var AC_MOVIES = [
     },
     {
         day: 2,
+        isCartoon: true,
         tmdb_id: 508965,
         title: 'Клаус',
         original_title: 'Klaus',
@@ -73,6 +75,7 @@ var AC_MOVIES = [
     },
     {
         day: 4,
+        isCartoon: true,
         tmdb_id: 5255,
         title: 'Полярный экспресс',
         original_title: 'The Polar Express',
@@ -103,6 +106,7 @@ var AC_MOVIES = [
     },
     {
         day: 7,
+        isCartoon: true,
         tmdb_id: 81188,
         title: 'Хранители снов',
         original_title: 'Rise of the Guardians',
@@ -113,6 +117,7 @@ var AC_MOVIES = [
     },
     {
         day: 8,
+        isCartoon: true,
         tmdb_id: 17979,
         title: 'Рождественская история',
         original_title: 'A Christmas Carol',
@@ -143,6 +148,7 @@ var AC_MOVIES = [
     },
     {
         day: 11,
+        isCartoon: true,
         tmdb_id: 109445,
         title: 'Холодное сердце',
         original_title: 'Frozen',
@@ -183,6 +189,7 @@ var AC_MOVIES = [
     },
     {
         day: 15,
+        isCartoon: true,
         tmdb_id: 51052,
         title: 'Секретная служба Санта-Клауса',
         original_title: 'Arthur Christmas',
@@ -203,6 +210,7 @@ var AC_MOVIES = [
     },
     {
         day: 17,
+        isCartoon: true,
         tmdb_id: 360920,
         title: 'Гринч',
         original_title: 'The Grinch',
@@ -223,6 +231,7 @@ var AC_MOVIES = [
     },
     {
         day: 19,
+        isCartoon: true,
         tmdb_id: 9479,
         title: 'Кошмар перед Рождеством',
         original_title: 'The Nightmare Before Christmas',
@@ -352,6 +361,102 @@ var AC_MOVIES = [
         description: 'За несколько часов до боя курантов цепочка новогодних чудес объединяет десятки людей в разных городах, доказывая теорию шести рукопожатий.'
     }
 ];
+
+/**
+ * 8 live-action New Year / Christmas replacement movies for animated days
+ * (Days 2, 4, 7, 8, 11, 15, 17, 19) when the "Убрать мультфильмы" setting is enabled.
+ * Zero overlap with the 23 live-action movies in AC_MOVIES -> 31 unique live-action films.
+ */
+var AC_LIVE_ACTION_REPLACEMENTS = {
+    2: {
+        day: 2,
+        isCartoon: false,
+        tmdb_id: 12193,
+        title: 'Четыре Рождества',
+        original_title: 'Four Christmases',
+        year: 2008,
+        genre: 'Новогодняя комедия',
+        rating: 5.9,
+        description: 'Влюблённая пара Брэд и Кейт планирует сбежать от семейных застолий на Фиджи, но туман отменяет рейсы — и им приходится посетить сразу четыре рождественских ужина за один день.'
+    },
+    4: {
+        day: 4,
+        isCartoon: false,
+        tmdb_id: 5825,
+        title: 'Рождественские каникулы',
+        original_title: 'National Lampoon\'s Christmas Vacation',
+        year: 1989,
+        genre: 'Семейная комедия',
+        rating: 7.2,
+        description: 'Кларк Гризволд мечтает устроить идеальное традиционное Рождество с огромной ёлкой и тысячами огней, но визит эксцентричных родственников превращает праздник в уморительный хаос.'
+    },
+    7: {
+        day: 7,
+        isCartoon: false,
+        tmdb_id: 419680,
+        title: 'Здравствуй, папа, Новый год! 2',
+        original_title: 'Daddy\'s Home 2',
+        year: 2017,
+        genre: 'Семейная комедия',
+        rating: 6.3,
+        description: 'Брэд и Дасти наконец научились дружить и готовят детям идеальное Рождество, но приезд их собственных отцов с совершенно разными характерами переворачивает всё с ног на голову.'
+    },
+    8: {
+        day: 8,
+        isCartoon: false,
+        tmdb_id: 13673,
+        title: 'Рождество с неудачниками',
+        original_title: 'Christmas with the Kranks',
+        year: 2004,
+        genre: 'Новогодняя комедия',
+        rating: 5.8,
+        description: 'Супруги Крэнк решают пропустить Рождество и улететь в круиз, но внезапный звонок дочери заставляет их за считанные часы организовать самый грандиозный праздник на улице.'
+    },
+    11: {
+        day: 11,
+        isCartoon: false,
+        tmdb_id: 454467,
+        title: 'Ноэль',
+        original_title: 'Noelle',
+        year: 2019,
+        genre: 'Праздничная сказка',
+        rating: 6.9,
+        description: 'Когда брат Ноэль, которому предстоит стать новым Санта-Клаусом, сбегает от ответственности в солнечный Финикс, его жизнерадостная сестра отправляется на поиски, чтобы спасти Рождество.'
+    },
+    15: {
+        day: 15,
+        isCartoon: false,
+        tmdb_id: 9043,
+        title: 'Привет семье!',
+        original_title: 'The Family Stone',
+        year: 2005,
+        genre: 'Комедия, мелодрама',
+        rating: 6.3,
+        description: 'Сдержанная бизнес-леди Мередит впервые приезжает встречать Рождество в шумную и эксцентричную семью своего жениха, где праздник оборачивается чередой комичных и трогательных событий.'
+    },
+    17: {
+        day: 17,
+        isCartoon: false,
+        tmdb_id: 2064,
+        title: 'Пока ты спал',
+        original_title: 'While You Were Sleeping',
+        year: 1995,
+        genre: 'Романтическая комедия',
+        rating: 7.0,
+        description: 'В канун Рождества скромная кассирша Люси спасает незнакомца на вокзале, а его дружная семья по ошибке принимает её за его невесту — и дарит ей тепло, о котором она всегда мечтала.'
+    },
+    19: {
+        day: 19,
+        isCartoon: false,
+        tmdb_id: 654028,
+        title: 'Рождественские хроники 2',
+        original_title: 'The Christmas Chronicles 2',
+        year: 2020,
+        genre: 'Семейное приключение',
+        rating: 6.5,
+        description: 'Повзрослевшая Кейт снова объединяется с Санта-Клаусом и миссис Клаус, чтобы остановить коварного эльфа Белсникеля и защитить волшебную деревню на Северном полюсе.'
+    }
+};
 
 
 /* ==========================================================================
@@ -1384,6 +1489,10 @@ AdventCinemaComponent.prototype.isFavorite = function (day) {
 };
 
 AdventCinemaComponent.prototype.getMovieByDay = function (day) {
+    if (this.state && this.state.settings && this.state.settings.hideCartoons &&
+        typeof AC_LIVE_ACTION_REPLACEMENTS !== 'undefined' && AC_LIVE_ACTION_REPLACEMENTS[day]) {
+        return AC_LIVE_ACTION_REPLACEMENTS[day];
+    }
     for (var i = 0; i < AC_MOVIES.length; i++) {
         if (AC_MOVIES[i].day === day) return AC_MOVIES[i];
     }
@@ -1507,7 +1616,7 @@ AdventCinemaComponent.prototype.create = function () {
                         '<h1 class="ac-main-title ac-sub-brand">ADVENT CINEMA 2026</h1>' +
                         '<span class="ac-laurel">✦</span>' +
                     '</div>' +
-                    '<div class="ac-title-ribbon">Адвент-календарь с фильмами и мультфильмами</div>' +
+                    '<div class="ac-title-ribbon" data-role="title-ribbon">' + (this.state.settings.hideCartoons ? 'Адвент-календарь с новогодними фильмами' : 'Адвент-календарь с фильмами и мультфильмами') + '</div>' +
                 '</div>' +
                 '<div class="ac-timer-pill">' +
                     '<div class="ac-snow-cap"></div>' +
@@ -1982,7 +2091,8 @@ AdventCinemaComponent.prototype._getSettingsItems = function () {
         { key: 'sfxVolume', title: 'Громкость эффектов', desc: 'Отдельная регулировка громкости звуков интерфейса (шаг 10%)', val: s.sfxVolume + '%' },
         { key: 'holidayMode', title: 'Праздничный режим', desc: 'Усиленное северное сияние и праздничное свечение сцены', val: s.holidayMode ? 'Включён' : 'Выключен' },
         { key: 'resetProgress', title: 'Сбросить прогресс календаря', desc: 'Закрыть все открытые подарки (избранное сохранится)', val: 'Сбросить' },
-        { key: 'clearCache', title: 'Очистить кэш TMDB', desc: 'Загрузить свежие постеры и описания фильмов из TMDB заново', val: 'Очистить' }
+        { key: 'clearCache', title: 'Очистить кэш TMDB', desc: 'Загрузить свежие постеры и описания фильмов из TMDB заново', val: 'Очистить' },
+        { key: 'hideCartoons', title: 'Убрать мультфильмы из календаря', desc: 'Заменяет все мультфильмы на новогодние художественные фильмы', val: s.hideCartoons ? 'Включено (только фильмы)' : 'Выключено' }
     ];
 };
 
@@ -2048,6 +2158,17 @@ AdventCinemaComponent.prototype._activateSetting = function (key) {
     } else if (key === 'clearCache') {
         if (this.tmdb) this.tmdb.clearCache();
         this._notify('Кэш TMDB очищен');
+    } else if (key === 'hideCartoons') {
+        s.hideCartoons = !s.hideCartoons;
+        var ribbonEl = this.root ? this.root.querySelector('[data-role="title-ribbon"]') : null;
+        if (ribbonEl) {
+            ribbonEl.textContent = s.hideCartoons
+                ? 'Адвент-календарь с новогодними фильмами'
+                : 'Адвент-календарь с фильмами и мультфильмами';
+        }
+        this._notify(s.hideCartoons
+            ? 'Мультфильмы убраны — подобраны новогодние фильмы!'
+            : 'Мультфильмы возвращены в календарь');
     }
 
     this._saveState();
