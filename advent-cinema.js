@@ -1,285 +1,52 @@
 (function () {
     'use strict';
 
-    if (window.advent_cinema_2026_v3) return;
-    window.advent_cinema_2026_v3 = true;
+    if (window.advent_cinema_2026_v4) return;
+    window.advent_cinema_2026_v4 = true;
 
     var PLUGIN_ID = 'advent_cinema_2026';
-    var STORAGE_KEY = 'advent_cinema_2026_v3_data';
+    var STORAGE_KEY = 'advent_cinema_2026_v4_31days';
 
-    // База 24 тематических дней (каждый день содержит подборку из 3 фильмов/мультфильмов/сериалов с TMDB ID)
-    var DAYS_DATA = [
-        {
-            day: 1,
-            category: 'movie',
-            theme: 'Комедии новогоднего вечера',
-            desc: 'Искромётные праздничные комедии, с которых идеально начинать зимний марафон.',
-            movies: [
-                { tmdb_id: 771, type: 'movie', title: 'Один дома', orig: 'Home Alone', year: 1990, rating: '8.3', poster: '/9wSbe4CwObACCQvaUVhWQyLR5Vz.jpg', desc: 'Восьмилетний Кевин остаётся один в огромном доме на Рождество и даёт отпор грабителям.' },
-                { tmdb_id: 10719, type: 'movie', title: 'Эльф', orig: 'Elf', year: 2003, rating: '7.0', poster: '/oOleziEempUPu96jkGs0Pj6tKxj.jpg', desc: 'Человек, воспитанный эльфами Санты, отправляется в Нью-Йорк искать своего отца.' },
-                { tmdb_id: 5825, type: 'movie', title: 'Рождественские каникулы', orig: 'National Lampoon\'s Christmas Vacation', year: 1989, rating: '7.5', poster: '/gL8ZDtAy8vO95aAnv1H5CR4CGMA.jpg', desc: 'Кларк Гризвольд мечтает устроить идеальное семейное Рождество, но всё идёт наперекосяк.' }
-            ]
-        },
-        {
-            day: 2,
-            category: 'cartoon',
-            theme: 'Зимняя анимационная магия',
-            desc: 'Трогательные и волшебные мультфильмы для уютного семейного вечера.',
-            movies: [
-                { tmdb_id: 508965, type: 'movie', title: 'Клаус', orig: 'Klaus', year: 2019, rating: '8.2', poster: '/q125RHUDgR4gjwh1QkfYuJLYkL.jpg', desc: 'История дружбы ленивого почтальона и загадочного мастера игрушек на крайнем севере.' },
-                { tmdb_id: 109445, type: 'movie', title: 'Холодное сердце', orig: 'Frozen', year: 2013, rating: '7.4', poster: '/kgwjIb2JDHRhNk13lmSxiClFjVk.jpg', desc: 'Принцесса Анна и снеговик Олаф отправляются в горы спасать королевство от вечной зимы.' },
-                { tmdb_id: 81188, type: 'movie', title: 'Хранители снов', orig: 'Rise of the Guardians', year: 2012, rating: '7.3', poster: '/s3kc00ekbvNMchkZR0QaHFCAZB4.jpg', desc: 'Санта-Клаус, Ледяной Джек и Пасхальный Кролик объединяются против Кромешника.' }
-            ]
-        },
-        {
-            day: 3,
-            category: 'movie',
-            theme: 'Романтика под бой курантов',
-            desc: 'Тёплые истории о любви, случайных встречах и новогодних чудесах.',
-            movies: [
-                { tmdb_id: 1581, type: 'movie', title: 'Отпуск по обмену', orig: 'The Holiday', year: 2006, rating: '7.1', poster: '/6fbqG49badxtLpJGslEy5kvAH2vi.jpg', desc: 'Две женщины из Англии и США меняются домами на праздники и обретают любовь.' },
-                { tmdb_id: 508, type: 'movie', title: 'Реальная любовь', orig: 'Love Actually', year: 2003, rating: '7.6', poster: '/7QPeVsr9rcFU9Gl90yg0gWjpNmS.jpg', desc: 'Девять переплетающихся историй любви в предрождественском Лондоне.' },
-                { tmdb_id: 549053, type: 'movie', title: 'Рождество на двоих', orig: 'Last Christmas', year: 2019, rating: '6.5', poster: '/kGvDNk2402b0d.jpg', desc: 'Девушка, работающая эльфом в рождественском магазине, встречает загадочного незнакомца.' }
-            ]
-        },
-        {
-            day: 4,
-            category: 'movie',
-            theme: 'Фильмы про Санта-Клауса',
-            desc: 'Добрые, смешные и волшебные фильмы о Санте, Рождестве и настоящих чудесах.',
-            movies: [
-                { tmdb_id: 771, type: 'movie', title: 'Один дома', orig: 'Home Alone', year: 1990, rating: '8.3', poster: '/9wSbe4CwObACCQvaUVhWQyLR5Vz.jpg', desc: 'Легендарная рождественская история о находчивом мальчике Кевине Маккаллистере.' },
-                { tmdb_id: 360920, type: 'movie', title: 'Гринч', orig: 'The Grinch', year: 2018, rating: '6.8', poster: '/stAu0oFieXFopeQwHfKU24o2b0d.jpg', desc: 'Зелёный ворчун решает похитить Рождество, но встречает самую добрую девочку Ктограда.' },
-                { tmdb_id: 5255, type: 'movie', title: 'Полярный экспресс', orig: 'The Polar Express', year: 2004, rating: '6.7', poster: '/eOoCzH0MqeGr2taUZO4SwG416PF.jpg', desc: 'Волшебное ночное путешествие на поезде сквозь снега прямо на Северный полюс.' }
-            ]
-        },
-        {
-            day: 5,
-            category: 'tv',
-            theme: 'Новогодние сериалы и спецвыпуски',
-            desc: 'Атмосферные зимние сериалы, от которых невозможно оторваться.',
-            movies: [
-                { tmdb_id: 88329, type: 'tv', title: 'Соколиный глаз', orig: 'Hawkeye', year: 2021, rating: '7.5', poster: '/pqzjCxPVc9TkVgGRWeAoMmyqkZV.jpg', desc: 'Предновогодние приключения Клинта Бартона и Кейт Бишоп в заснеженном Нью-Йорке.' },
-                { tmdb_id: 111837, type: 'tv', title: 'Дэш и Лили', orig: 'Dash & Lily', year: 2020, rating: '7.5', poster: '/32234.jpg', desc: 'Романтический квест по праздничному Нью-Йорку через красный блокнот.' },
-                { tmdb_id: 95479, type: 'tv', title: 'Клаус: Тайны Северного полюса', orig: 'The Santa Clauses', year: 2022, rating: '6.8', poster: '/95479.jpg', desc: 'Скотт Кэлвин ищет достойного преемника на роль Санта-Клауса.' }
-            ]
-        },
-        {
-            day: 6,
-            category: 'movie',
-            theme: 'Зимний экшн и приключения',
-            desc: 'Динамичные боевики и триллеры, действие которых разворачивается в канун Рождества.',
-            movies: [
-                { tmdb_id: 562, type: 'movie', title: 'Крепкий орешек', orig: 'Die Hard', year: 1988, rating: '8.2', poster: '/yFihWxQcmqcaBR31QM6Y8gT6aYV.jpg', desc: 'Джон Макклейн вступает в схватку с террористами в небоскрёбе в сочельник.' },
-                { tmdb_id: 502356, type: 'movie', title: 'Жестокая ночь', orig: 'Violent Night', year: 2022, rating: '6.7', poster: '/1XSYOP0JjjyMz1irihvWywro82r.jpg', desc: 'Настоящий Санта спасает богатую семью от банды наёмников.' },
-                { tmdb_id: 941, type: 'movie', title: 'Смертельное оружие', orig: 'Lethal Weapon', year: 1987, rating: '7.6', poster: '/fUt4232.jpg', desc: 'Классический полицейский боевик на фоне рождественского Лос-Анджелеса.' }
-            ]
-        },
-        {
-            day: 7,
-            category: 'cartoon',
-            theme: 'Секретная служба Санты',
-            desc: 'Увлекательные мультфильмы о том, как устроена доставка подарков по всему миру.',
-            movies: [
-                { tmdb_id: 51052, type: 'movie', title: 'Секретная служба Санта-Клауса', orig: 'Arthur Christmas', year: 2011, rating: '7.1', poster: '/y8e4201053151052.jpg', desc: 'Младший сын Санты отправляется в срочную миссию ради одного забытого подарка.' },
-                { tmdb_id: 17979, type: 'movie', title: 'Рождественская история', orig: 'A Christmas Carol', year: 2009, rating: '6.8', poster: '/tVaE6230820611081523915.jpg', desc: 'Викторианская сказка о скупом Скрудже и трёх духах Рождества.' },
-                { tmdb_id: 13631, type: 'movie', title: 'Снеговик', orig: 'The Snowman', year: 1982, rating: '8.2', poster: '/13631.jpg', desc: 'Волшебная анимационная классика о мальчике и ожившем снеговике.' }
-            ]
-        },
-        {
-            day: 8,
-            category: 'movie',
-            theme: 'Волшебные миры и фэнтези',
-            desc: 'Заснеженные королевства, магия и сказочные путешествия.',
-            movies: [
-                { tmdb_id: 671, type: 'movie', title: 'Гарри Поттер и философский камень', orig: 'Harry Potter 1', year: 2001, rating: '7.9', poster: '/wuMc08IPKEatf9rnMNXvIDxqP4W.jpg', desc: 'Первое волшебное Рождество Гарри в заснеженном замке Хогвартс.' },
-                { tmdb_id: 411, type: 'movie', title: 'Хроники Нарнии: Лев, колдунья и волшебный шкаф', orig: 'The Chronicles of Narnia', year: 2005, rating: '6.9', poster: '/iREd0rNCjYdf5Ar0vfaW32yrkm.jpg', desc: 'Дети попадают в сказочную Нарнию, скованную вечной зимой Белой Колдуньи.' },
-                { tmdb_id: 2268, type: 'movie', title: 'Золотой компас', orig: 'The Golden Compass', year: 2007, rating: '6.1', poster: '/2268.jpg', desc: 'Путешествие на крайний север в компании бронированных белых медведей.' }
-            ]
-        },
-        {
-            day: 9,
-            category: 'movie',
-            theme: 'Второй шанс на чудо',
-            desc: 'Фильмы о том, как одна зимняя ночь способна изменить судьбу.',
-            movies: [
-                { tmdb_id: 5994, type: 'movie', title: 'Семьянин', orig: 'The Family Man', year: 2000, rating: '6.8', poster: '/5994.jpg', desc: 'Успешный финансист просыпается в рождественское утро в другой жизни.' },
-                { tmdb_id: 1585, type: 'movie', title: 'Эта замечательная жизнь', orig: 'It\'s a Wonderful Life', year: 1946, rating: '8.6', poster: '/bSqt9rhDZx1Q7UZ86dBPKdNomp2.jpg', desc: 'Ангел-хранитель показывает отчаявшемуся человеку, каким был бы мир без него.' },
-                { tmdb_id: 11881, type: 'movie', title: 'Чудо на 34-й улице', orig: 'Miracle on 34th Street', year: 1994, rating: '6.6', poster: '/f11881.jpg', desc: 'Трогательная история о вере в настоящего Санта-Клауса в большом городе.' }
-            ]
-        },
-        {
-            day: 10,
-            category: 'movie',
-            theme: 'Приключения в Нью-Йорке',
-            desc: 'Огни Манхэттена, каток у Рокфеллер-центра и новогодняя суета.',
-            movies: [
-                { tmdb_id: 772, type: 'movie', title: 'Один дома 2: Затерянный в Нью-Йорке', orig: 'Home Alone 2', year: 1992, rating: '6.8', poster: '/uuitWHpJwxD1wruFl2nZHIb4UGN.jpg', desc: 'Кевин снова путает рейсы и оказывается один в рождественском Нью-Йорке.' },
-                { tmdb_id: 527435, type: 'movie', title: 'Рождественские хроники', orig: 'The Christmas Chronicles', year: 2018, rating: '7.0', poster: '/527435.jpg', desc: 'Брат и сестра помогают Санте спасти Рождество после аварии саней.' },
-                { tmdb_id: 296100, type: 'movie', title: 'Ночь перед Рождеством', orig: 'The Night Before', year: 2015, rating: '6.4', poster: '/296100.jpg', desc: 'Трое лучших друзей отправляются на легендарную вечеринку в сочельник.' }
-            ]
-        },
-        {
-            day: 11,
-            category: 'cartoon',
-            theme: 'Зимние сказки для всей семьи',
-            desc: 'Добрый юмор и праздничное настроение для детей и взрослых.',
-            movies: [
-                { tmdb_id: 330457, type: 'movie', title: 'Холодное сердце 2', orig: 'Frozen II', year: 2019, rating: '7.2', poster: '/mINJaa34MtknCYl5AjtNJzWj8cD.jpg', desc: 'Эльза и Анна отправляются в зачарованный лес раскрыть тайну древней магии.' },
-                { tmdb_id: 9479, type: 'movie', title: 'Кошмар перед Рождеством', orig: 'The Nightmare Before Christmas', year: 1993, rating: '7.8', poster: '/oQffRNjK8e19rF7xVYEN8ew0j7b.jpg', desc: 'Джек Скеллингтон решает устроить собственный праздник Рождества.' },
-                { tmdb_id: 425, type: 'movie', title: 'Ледниковый период', orig: 'Ice Age', year: 2002, rating: '7.4', poster: '/gLhHHZUzeseRXShoDyC4VqLgsNv.jpg', desc: 'Незабываемое приключение мамонта, ленивца и саблезубого тигра среди льдов.' }
-            ]
-        },
-        {
-            day: 12,
-            category: 'movie',
-            theme: 'Тайны заснеженных отелей',
-            desc: 'Детективы и загадки в отрезанных снегопадом особняках и поездах.',
-            movies: [
-                { tmdb_id: 392044, type: 'movie', title: 'Убийство в Восточном экспрессе', orig: 'Murder on the Orient Express', year: 2017, rating: '6.7', poster: '/kc2g1c0.jpg', desc: 'Эркюль Пуаро расследует загадочное преступление в застрявшем в снегах поезде.' },
-                { tmdb_id: 546554, type: 'movie', title: 'Достать ножи', orig: 'Knives Out', year: 2019, rating: '7.9', poster: '/pThyQovXQrw2m0s9x82twj48Jq4.jpg', desc: 'Ироничный детектив в старинном осенне-зимнем поместье.' },
-                { tmdb_id: 1933, type: 'movie', title: '8 женщин', orig: '8 Femmes', year: 2002, rating: '7.1', poster: '/1933.jpg', desc: 'Музыкальный детектив в занесённом снегом французском особняке.' }
-            ]
-        },
-        {
-            day: 13,
-            category: 'tv',
-            theme: 'Уютные сериалы для каникул',
-            desc: 'Лёгкие и душевные сериалы под какао и мандарины.',
-            movies: [
-                { tmdb_id: 97546, type: 'tv', title: 'Тед Лассо', orig: 'Ted Lasso', year: 2020, rating: '8.5', poster: '/5fhZdwP1DVJ0FyVH6vrFdHwpXIn.jpg', desc: 'Самый добрый сериал последних лет с потрясающей рождественской серией.' },
-                { tmdb_id: 1668, type: 'tv', title: 'Друзья (Новогодние выпуски)', orig: 'Friends', year: 1994, rating: '8.4', poster: '/f496cm9enuEsZkSPzCwnTESEK5s.jpg', desc: 'Культовые праздничные эпизоды любимой шестёрки из Нью-Йорка.' },
-                { tmdb_id: 2316, type: 'tv', title: 'Офис (Рождественские вечеринки)', orig: 'The Office', year: 2005, rating: '8.6', poster: '/qWnJzyZhyy74gjpSjIXWmuk0ifX.jpg', desc: 'Легендарный Тайный Санта в филиале Dunder Mifflin.' }
-            ]
-        },
-        {
-            day: 14,
-            category: 'movie',
-            theme: 'Снежные вершины и экстрим',
-            desc: 'Горы, лыжи, сноуборд и невероятные зимние пейзажи.',
-            movies: [
-                { tmdb_id: 116745, type: 'movie', title: 'Невероятная жизнь Уолтера Митти', orig: 'The Secret Life of Walter Mitty', year: 2013, rating: '7.2', poster: '/tY6ypjKOOtLjUjAUXY1LR0w0.jpg', desc: 'Путешествие сквозь льды Гренландии, Исландию и Гималаи.' },
-                { tmdb_id: 253412, type: 'movie', title: 'Эверест', orig: 'Everest', year: 2015, rating: '6.8', poster: '/253412.jpg', desc: 'Захватывающая история покорения высочайшей снежной вершины мира.' },
-                { tmdb_id: 87492, type: 'movie', title: 'Замёрзшие', orig: 'Frozen', year: 2010, rating: '6.0', poster: '/87492.jpg', desc: 'Трое друзей застревают на горнолыжном подъёмнике перед закрытием курорта.' }
-            ]
-        },
-        {
-            day: 15,
-            category: 'movie',
-            theme: 'Чёрный юмор под ёлкой',
-            desc: 'Дерзкие комедии для тех, кто устал от приторных открыток.',
-            movies: [
-                { tmdb_id: 10147, type: 'movie', title: 'Плохой Санта', orig: 'Bad Santa', year: 2003, rating: '7.0', poster: '/rfCl6252.jpg', desc: 'Циничный грабитель в костюме Санты встречает мальчика, который меняет его жизнь.' },
-                { tmdb_id: 376660, type: 'movie', title: 'Новогодний корпоратив', orig: 'Office Christmas Party', year: 2016, rating: '5.8', poster: '/376660.jpg', desc: 'Чтобы спасти филиал от закрытия, сотрудники закатывают эпическую вечеринку.' },
-                { tmdb_id: 431580, type: 'movie', title: 'Здравствуй, папа, Новый год! 2', orig: 'Daddy\'s Home 2', year: 2017, rating: '6.3', poster: '/431580.jpg', desc: 'Два отца и два деда пытаются провести идеальное совместное Рождество.' }
-            ]
-        },
-        {
-            day: 16,
-            category: 'cartoon',
-            theme: 'Золотая классика анимации',
-            desc: 'Мультфильмы, согревающие сердце в любой мороз.',
-            movies: [
-                { tmdb_id: 9444, type: 'movie', title: 'Анастасия', orig: 'Anastasia', year: 1997, rating: '7.6', poster: '/9444.jpg', desc: 'Волшебная зимняя сказка с незабываемой музыкой и атмосферой Петербурга.' },
-                { tmdb_id: 21032, type: 'movie', title: 'Балто', orig: 'Balto', year: 1995, rating: '7.3', poster: '/21032.jpg', desc: 'Легендарный пёс сквозь арктическую пургу доставляет лекарство в заснеженный Ном.' },
-                { tmdb_id: 10545, type: 'movie', title: 'Красавица и Чудовище: Чудесное Рождество', orig: 'Beauty and the Beast: The Enchanted Christmas', year: 1997, rating: '6.3', poster: '/10545.jpg', desc: 'Белль возвращает радость праздника в заколдованный зимний замок.' }
-            ]
-        },
-        {
-            day: 17,
-            category: 'movie',
-            theme: 'Королевское Рождество',
-            desc: 'Дворцы, балы, заснеженная Европа и праздничные интриги.',
-            movies: [
-                { tmdb_id: 484468, type: 'movie', title: 'Принц на Рождество', orig: 'A Christmas Prince', year: 2017, rating: '6.1', poster: '/484468.jpg', desc: 'Молодая журналистка отправляется в сказочную Алдовию написать репортаж о принце.' },
-                { tmdb_id: 557940, type: 'movie', title: 'На месте принцессы', orig: 'The Princess Switch', year: 2018, rating: '6.3', poster: '/557940.jpg', desc: 'Кондитер из Чикаго и герцогиня меняются местами перед Рождеством.' },
-                { tmdb_id: 643586, type: 'movie', title: 'Рыцарь перед Рождеством', orig: 'The Knight Before Christmas', year: 2019, rating: '6.0', poster: '/643586.jpg', desc: 'Средневековый рыцарь переносится в современный заснеженный Огайо.' }
-            ]
-        },
-        {
-            day: 18,
-            category: 'movie',
-            theme: 'Сказки для взрослых и детей',
-            desc: 'Необычные и трогательные истории о магии зимы.',
-            movies: [
-                { tmdb_id: 162, type: 'movie', title: 'Эдвард Руки-ножницы', orig: 'Edward Scissorhands', year: 1990, rating: '7.7', poster: '/1RFIbuW9Z3eN9USl2FjarHD2pZv.jpg', desc: 'Волшебная притча Тима Бёртона о том, откуда в тихом городке появился снегопад.' },
-                { tmdb_id: 438695, type: 'movie', title: 'Мальчик по имени Рождество', orig: 'A Boy Called Christmas', year: 2021, rating: '6.8', poster: '/1sRejtiHOFvGG50.jpg', desc: 'Юный Николас отправляется на поиски легендарной деревни эльфов Эльфхельм.' },
-                { tmdb_id: 426543, type: 'movie', title: 'Щелкунчик и Четыре королевства', orig: 'The Nutcracker and the Four Realms', year: 2018, rating: '6.1', poster: '/426543.jpg', desc: 'Клара попадает в таинственный параллельный мир в канун Рождества.' }
-            ]
-        },
-        {
-            day: 19,
-            category: 'tv',
-            theme: 'Зимние детективы и мистика',
-            desc: 'Захватывающие сериалы со снежной атмосферой и тайнами.',
-            movies: [
-                { tmdb_id: 60622, type: 'tv', title: 'Фарго', orig: 'Fargo', year: 2014, rating: '8.4', poster: '/6U9CPeD8obHzweikFhiLhpc7YBT.jpg', desc: 'Культовая криминальная антология на фоне бескрайних снегов Миннесоты.' },
-                { tmdb_id: 19885, type: 'tv', title: 'Шерлок', orig: 'Sherlock', year: 2010, rating: '8.5', poster: '/7WTsnHkbA0FaG6R9twfFde0I9hl.jpg', desc: 'Британская классика с легендарными рождественскими и зимними сериями.' },
-                { tmdb_id: 57243, type: 'tv', title: 'Доктор Кто (Рождественские выпуски)', orig: 'Doctor Who', year: 2005, rating: '7.9', poster: '/4edFyasGEMkH485.jpg', desc: 'Путешествия во времени и пространстве в самый волшебный вечер года.' }
-            ]
-        },
-        {
-            day: 20,
-            category: 'movie',
-            theme: 'Семейные хиты 90-х',
-            desc: 'Ностальгическое кино детства с ламповой рождественской атмосферой.',
-            movies: [
-                { tmdb_id: 9279, type: 'movie', title: 'Подарок на Рождество', orig: 'Jingle All the Way', year: 1996, rating: '6.0', poster: '/9279.jpg', desc: 'Арнольд Шварценеггер в безумной гонке за последней игрушкой Турбомена.' },
-                { tmdb_id: 11395, type: 'movie', title: 'Санта-Клаус', orig: 'The Santa Clause', year: 1994, rating: '6.5', poster: '/11395.jpg', desc: 'Обычный продавец игрушек случайно занимает место самого Санта-Клауса.' },
-                { tmdb_id: 2064, type: 'movie', title: 'Пока ты спал', orig: 'While You Were Sleeping', year: 1995, rating: '7.0', poster: '/2064.jpg', desc: 'Тёплая рождественская мелодрама о девушке с чикагской станции метро.' }
-            ]
-        },
-        {
-            day: 21,
-            category: 'cartoon',
-            theme: 'Короткий метр и праздничное настроение',
-            desc: 'Яркие анимационные истории для создания предновогоднего чуда.',
-            movies: [
-                { tmdb_id: 460793, type: 'movie', title: 'Олаф и холодное приключение', orig: 'Olaf\'s Frozen Adventure', year: 2017, rating: '6.5', poster: '/460793.jpg', desc: 'Снеговик Олаф собирает лучшие праздничные традиции для Анны и Эльзы.' },
-                { tmdb_id: 50601, type: 'movie', title: 'Праздник Кунг-фу Панды', orig: 'Kung Fu Panda Holiday', year: 2010, rating: '6.9', poster: '/50601.jpg', desc: 'По пытается совместить долг Воина Дракона и семейный зимний пир.' },
-                { tmdb_id: 13394, type: 'movie', title: 'Шрек Мороз, Зелёный нос', orig: 'Shrek the Halls', year: 2007, rating: '6.4', poster: '/13394.jpg', desc: 'Шрек впервые готовит настоящее Рождество для Фионы и своих малышей.' }
-            ]
-        },
-        {
-            day: 22,
-            category: 'movie',
-            theme: 'Музыка и танцы в снегу',
-            desc: 'Яркие мюзиклы и фильмы с лучшими новогодними саундтреками.',
-            movies: [
-                { tmdb_id: 8012, type: 'movie', title: 'Дрянные девчонки (Jingle Bell Rock)', orig: 'Mean Girls', year: 2004, rating: '7.2', poster: '/fXm3jt4.jpg', desc: 'Культовый рождественский танец и школьная комедия на все времена.' },
-                { tmdb_id: 956879, type: 'movie', title: 'В духе Рождества', orig: 'Spirited', year: 2022, rating: '6.9', poster: '/h3zAzmut.jpg', desc: 'Музыкальная комедия с Райаном Рейнольдсом и Уиллом Ферреллом.' },
-                { tmdb_id: 13368, type: 'movie', title: 'Светлое Рождество', orig: 'White Christmas', year: 1954, rating: '7.4', poster: '/13368.jpg', desc: 'Бессмертная музыкальная классика с легендарной песней White Christmas.' }
-            ]
-        },
-        {
-            day: 23,
-            category: 'movie',
-            theme: 'Предновогодний марафон чудес',
-            desc: 'Фильмы, которые дарят ощущение приближающейся главной ночи года.',
-            movies: [
-                { tmdb_id: 624860, type: 'movie', title: 'Рождественские хроники 2', orig: 'The Christmas Chronicles 2', year: 2020, rating: '6.4', poster: '/6sG0kbEvAi3RRLcGGU5h8l3qWEa.jpg', desc: 'Новое приключение на Северном полюсе с Сантой и миссис Клаус.' },
-                { tmdb_id: 728791, type: 'movie', title: 'Пара на праздники', orig: 'Holidate', year: 2020, rating: '6.4', poster: '/728791.jpg', desc: 'Двое одиноких незнакомцев договариваются быть парой на все праздники года.' },
-                { tmdb_id: 52014, type: 'movie', title: 'Старый Новый год', orig: 'New Year\'s Eve', year: 2011, rating: '5.9', poster: '/52014.jpg', desc: 'Истории жителей Нью-Йорка в последние часы уходящего года.' }
-            ]
-        },
-        {
-            day: 24,
-            category: 'movie',
-            theme: 'Главный финал — Новогодняя ночь!',
-            desc: 'Самые знаковые праздничные шедевры для финала адвент-календаря.',
-            movies: [
-                { tmdb_id: 1585, type: 'movie', title: 'Эта замечательная жизнь', orig: 'It\'s a Wonderful Life', year: 1946, rating: '8.6', poster: '/bSqt9rhDZx1Q7UZ86dBPKdNomp2.jpg', desc: 'Главный рождественский фильм в истории кино, наполняющий сердце светом.' },
-                { tmdb_id: 771, type: 'movie', title: 'Один дома', orig: 'Home Alone', year: 1990, rating: '8.3', poster: '/9wSbe4CwObACCQvaUVhWQyLR5Vz.jpg', desc: 'Незаменимая классика, без которой невозможно представить Новый год.' },
-                { tmdb_id: 508965, type: 'movie', title: 'Клаус', orig: 'Klaus', year: 2019, rating: '8.2', poster: '/q125RHUDgR4gjwh1QkfYuJLYkL.jpg', desc: 'Современная сказка о том, что один добрый поступок всегда рождает другой.' }
-            ]
-        }
+    // 31 уникальный фильм, мультфильм и праздничный выпуск (1 — 31 декабря, строго 1 день = 1 шедевр, без повторов)
+    var CALENDAR_31 = [
+        { day: 1,  tmdb_id: 771,    type: 'movie', title: 'Один дома', orig: 'Home Alone', year: 1990, rating: '8.3', genre: 'Новогодняя комедия', poster: '/9wSbe4CwObACCQvaUVhWQyLR5Vz.jpg', desc: 'Восьмилетний Кевин случайно остаётся один в огромном чикагском доме на Рождество и превращает его в неприступную крепость для двух грабителей.' },
+        { day: 2,  tmdb_id: 508965, type: 'movie', title: 'Клаус', orig: 'Klaus', year: 2019, rating: '8.2', genre: 'Мультфильм, Сказка', poster: '/q125RHUDgR4gjwh1QkfYuJLYkL.jpg', desc: 'Эгоистичный почтальон отправляется на крайний север и вместе с загадочным лесным мастером игрушек случайно создаёт легенду о Санта-Клаусе.' },
+        { day: 3,  tmdb_id: 1581,   type: 'movie', title: 'Отпуск по обмену', orig: 'The Holiday', year: 2006, rating: '7.1', genre: 'Романтическая комедия', poster: '/6fbqG49badxtLpJGslEy5kvAH2vi.jpg', desc: 'Две женщины из Англии и Калифорнии меняются домами на рождественские каникулы и неожиданно находят настоящую любовь.' },
+        { day: 4,  tmdb_id: 360920, type: 'movie', title: 'Гринч', orig: 'The Grinch', year: 2018, rating: '6.8', genre: 'Мультфильм, Семейный', poster: '/stAu0oFieXFopeQwHfKU24o2b0d.jpg', desc: 'Зелёный ворчун решает украсть Рождество у весёлых жителей Ктограда, но встречает девочку с самым добрым сердцем.' },
+        { day: 5,  tmdb_id: 5255,   type: 'movie', title: 'Полярный экспресс', orig: 'The Polar Express', year: 2004, rating: '6.7', genre: 'Мультфильм, Фэнтези', poster: '/eOoCzH0MqeGr2taUZO4SwG416PF.jpg', desc: 'В канун Рождества мальчик, усомнившийся в чудесах, садится на волшебный поезд, мчащийся сквозь снега прямо на Северный полюс.' },
+        { day: 6,  tmdb_id: 562,    type: 'movie', title: 'Крепкий орешек', orig: 'Die Hard', year: 1988, rating: '8.2', genre: 'Зимний экшн', poster: '/yFihWxQcmqcaBR31QM6Y8gT6aYV.jpg', desc: 'Полицейский Джон Макклейн прилетает в Лос-Анджелес на рождественскую вечеринку, но вынужден в одиночку спасать заложников в небоскрёбе.' },
+        { day: 7,  tmdb_id: 10719,  type: 'movie', title: 'Эльф', orig: 'Elf', year: 2003, rating: '7.0', genre: 'Рождественская комедия', poster: '/oOleziEempUPu96jkGs0Pj6tKxj.jpg', desc: 'Бадди вырос на Северном полюсе среди эльфов Санты. Узнав правду о своём происхождении, он отправляется в Нью-Йорк дарить людям веру в чудо.' },
+        { day: 8,  tmdb_id: 109445, type: 'movie', title: 'Холодное сердце', orig: 'Frozen', year: 2013, rating: '7.4', genre: 'Мультфильм, Мюзикл', poster: '/kgwjIb2JDHRhNk13lmSxiClFjVk.jpg', desc: 'Принцесса Анна и снеговик Олаф отправляются в заснеженные горы, чтобы снять вечное зимнее заклятие с королевства Эренделл.' },
+        { day: 9,  tmdb_id: 508,    type: 'movie', title: 'Реальная любовь', orig: 'Love Actually', year: 2003, rating: '7.6', genre: 'Новогодняя классика', poster: '/7QPeVsr9rcFU9Gl90yg0gWjpNmS.jpg', desc: 'Трогательный калейдоскоп из девяти переплетающихся историй любви в украшенном огнями предрождественском Лондоне.' },
+        { day: 10, tmdb_id: 17979,  type: 'movie', title: 'Рождественская история', orig: 'A Christmas Carol', year: 2009, rating: '6.8', genre: 'Мультфильм, Фэнтези', poster: '/tVaE6230820611081523915.jpg', desc: 'Викторианская притча Чарльза Диккенса о скупом старом скряге Эбенезере Скрудже, которому за одну ночь предстоит переосмыслить всю свою жизнь.' },
+        { day: 11, tmdb_id: 81188,  type: 'movie', title: 'Хранители снов', orig: 'Rise of the Guardians', year: 2012, rating: '7.3', genre: 'Мультфильм, Приключения', poster: '/s3kc00ekbvNMchkZR0QaHFCAZB4.jpg', desc: 'Северянин, Ледяной Джек, Пасхальный Кролик и Зубная Фея объединяют силы, чтобы защитить детские мечты от злого духа Кромешника.' },
+        { day: 12, tmdb_id: 772,    type: 'movie', title: 'Один дома 2: Затерянный в Нью-Йорке', orig: 'Home Alone 2: Lost in New York', year: 1992, rating: '6.8', genre: 'Семейная комедия', poster: '/uuitWHpJwxD1wruFl2nZHIb4UGN.jpg', desc: 'Кевин Маккаллистер по ошибке садится не на тот самолёт и оказывается один в праздничном Нью-Йорке с кредитной картой отца.' },
+        { day: 13, tmdb_id: 51052,  type: 'movie', title: 'Секретная служба Санта-Клауса', orig: 'Arthur Christmas', year: 2011, rating: '7.1', genre: 'Мультфильм, Семейный', poster: '/y8e4201053151052.jpg', desc: 'Младший сын Санты отправляется в срочную высокотехнологичную миссию ради одного забытого подарка до рассвета.' },
+        { day: 14, tmdb_id: 11881,  type: 'movie', title: 'Чудо на 34-й улице', orig: 'Miracle on 34th Street', year: 1994, rating: '6.6', genre: 'Рождественская сказка', poster: '/f11881.jpg', desc: 'Добрая сказка о том, как маленькая девочка и молодой адвокат доказывают в суде, что Санта-Клаус существует.' },
+        { day: 15, tmdb_id: 671,    type: 'movie', title: 'Гарри Поттер и философский камень', orig: 'Harry Potter and the Philosopher\'s Stone', year: 2001, rating: '7.9', genre: 'Фэнтези, Приключения', poster: '/wuMc08IPKEatf9rnMNXvIDxqP4W.jpg', desc: 'Первое волшебное Рождество Гарри в заснеженном замке Хогвартс, свитер от миссис Уизли и тайны зеркала Еиналеж.' },
+        { day: 16, tmdb_id: 88329,  type: 'tv',    title: 'Соколиный глаз', orig: 'Hawkeye', year: 2021, rating: '7.5', genre: 'Праздничный сериал', poster: '/pqzjCxPVc9TkVgGRWeAoMmyqkZV.jpg', desc: 'Предновогодние приключения Клинта Бартона и Кейт Бишоп в украшенном огнями заснеженном Нью-Йорке.' },
+        { day: 17, tmdb_id: 5994,   type: 'movie', title: 'Семьянин', orig: 'The Family Man', year: 2000, rating: '6.8', genre: 'Фэнтези, Мелодрама', poster: '/5994.jpg', desc: 'Успешный финансист с Уолл-стрит просыпается в рождественское утро в альтернативной жизни обычного семьянина.' },
+        { day: 18, tmdb_id: 411,    type: 'movie', title: 'Хроники Нарнии: Лев, колдунья и волшебный шкаф', orig: 'The Chronicles of Narnia', year: 2005, rating: '6.9', genre: 'Зимнее фэнтези', poster: '/iREd0rNCjYdf5Ar0vfaW32yrkm.jpg', desc: 'Четверо детей попадают через платяной шкаф в сказочную Нарнию, где всегда зима и никогда не бывает Рождества.' },
+        { day: 19, tmdb_id: 527435, type: 'movie', title: 'Рождественские хроники', orig: 'The Christmas Chronicles', year: 2018, rating: '7.0', genre: 'Семейные приключения', poster: '/527435.jpg', desc: 'Брат и сестра случайно разбивают волшебные сани Санты и помогают ему спасти главный праздник года.' },
+        { day: 20, tmdb_id: 111837, type: 'tv',    title: 'Дэш и Лили', orig: 'Dash & Lily', year: 2020, rating: '7.5', genre: 'Новогодний сериал', poster: '/32234.jpg', desc: 'Романтический предновогодний квест по Нью-Йорку через красный блокнот, оставленный на полке книжного магазина.' },
+        { day: 21, tmdb_id: 13631,  type: 'movie', title: 'Снеговик', orig: 'The Snowman', year: 1982, rating: '8.2', genre: 'Анимационная классика', poster: '/13631.jpg', desc: 'Волшебная рождественская короткометражка о мальчике и ожившем снеговике, улетающих в ночное зимнее небо.' },
+        { day: 22, tmdb_id: 9479,   type: 'movie', title: 'Кошмар перед Рождеством', orig: 'The Nightmare Before Christmas', year: 1993, rating: '7.8', genre: 'Мультфильм, Мюзикл', poster: '/oQffRNjK8e19rF7xVYEN8ew0j7b.jpg', desc: 'Культовая музыкальная сказка Тима Бёртона о том, как Джек Скеллингтон открыл для себя праздник Рождества.' },
+        { day: 23, tmdb_id: 162,    type: 'movie', title: 'Эдвард Руки-ножницы', orig: 'Edward Scissorhands', year: 1990, rating: '7.7', genre: 'Зимняя сказка', poster: '/1RFIbuW9Z3eN9USl2FjarHD2pZv.jpg', desc: 'Трогательная притча о необычном юноше в замке на холме, подарившем тихому городку первый настоящий снегопад.' },
+        { day: 24, tmdb_id: 11395,  type: 'movie', title: 'Санта-Клаус', orig: 'The Santa Clause', year: 1994, rating: '6.5', genre: 'Семейная комедия', poster: '/11395.jpg', desc: 'Обычный продавец игрушек в сочельник случайно занимает место самого Санта-Клауса на Северном полюсе.' },
+        { day: 25, tmdb_id: 9279,   type: 'movie', title: 'Подарок на Рождество', orig: 'Jingle All the Way', year: 1996, rating: '6.0', genre: 'Новогодняя комедия', poster: '/9279.jpg', desc: 'Безумная предпраздничная гонка отца по всему городу за последней дефицитной игрушкой Турбомена для сына.' },
+        { day: 26, tmdb_id: 438695, type: 'movie', title: 'Мальчик по имени Рождество', orig: 'A Boy Called Christmas', year: 2021, rating: '6.8', genre: 'Рождественская сказка', poster: '/1sRejtiHOFvGG50.jpg', desc: 'Юный Николас отправляется на заснеженный север на поиски легендарной деревни эльфов Эльфхельм.' },
+        { day: 27, tmdb_id: 9444,   type: 'movie', title: 'Анастасия', orig: 'Anastasia', year: 1997, rating: '7.6', genre: 'Мультфильм, Приключения', poster: '/9444.jpg', desc: 'Красивая зимняя анимационная история с незабываемой музыкой и атмосферой заснеженного Петербурга.' },
+        { day: 28, tmdb_id: 460793, type: 'movie', title: 'Олаф и холодное приключение', orig: 'Olaf\'s Frozen Adventure', year: 2017, rating: '6.5', genre: 'Спецвыпуск, Мультфильм', poster: '/460793.jpg', desc: 'Обаятельный снеговик Олаф объезжает всё королевство, чтобы собрать лучшие праздничные традиции для Анны и Эльзы.' },
+        { day: 29, tmdb_id: 13394,  type: 'movie', title: 'Шрек Мороз, Зелёный нос', orig: 'Shrek the Halls', year: 2007, rating: '6.4', genre: 'Спецвыпуск, Комедия', poster: '/13394.jpg', desc: 'Шрек пытается устроить идеальное семейное Рождество на болоте, но незваные гости вносят свои коррективы.' },
+        { day: 30, tmdb_id: 5825,   type: 'movie', title: 'Рождественские каникулы', orig: 'National Lampoon\'s Christmas Vacation', year: 1989, rating: '7.5', genre: 'Новогодняя классика', poster: '/gL8ZDtAy8vO95aAnv1H5CR4CGMA.jpg', desc: 'Кларк Гризвольд мечтает зажечь 25 тысяч лампочек на крыше дома и провести образцовые зимние праздники.' },
+        { day: 31, tmdb_id: 1585,   type: 'movie', title: 'Эта замечательная жизнь', orig: 'It\'s a Wonderful Life', year: 1946, rating: '8.6', genre: 'Главная новогодняя классика', poster: '/bSqt9rhDZx1Q7UZ86dBPKdNomp2.jpg', desc: 'Главный праздничный шедевр мирового кино — волшебная история о том, как важен каждый человек в этом мире.' }
     ];
 
-    // Звуковой движок (Web Audio API — без внешних mp3 и сетевых ошибок)
-    var SoundFX = {
+    // Деликатный звуковой движок (Web Audio API, тихая фоновая музыка 10-15% громкости)
+    var SoundStudio = {
         ctx: null,
-        musicTimer: null,
-        isMusicPlaying: false,
+        musicLoop: null,
+        playing: false,
         init: function () {
             if (!this.ctx) {
                 var AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -289,92 +56,107 @@
                 this.ctx.resume();
             }
         },
-        tone: function (freq, dur, type, vol, delay) {
+        bell: function (freq, dur, vol, delay) {
             this.init();
             if (!this.ctx) return;
             var t = this.ctx.currentTime + (delay || 0);
             var osc = this.ctx.createOscillator();
+            var overtone = this.ctx.createOscillator();
             var gain = this.ctx.createGain();
-            osc.type = type || 'sine';
+            osc.type = 'sine';
+            overtone.type = 'triangle';
             osc.frequency.setValueAtTime(freq, t);
-            gain.gain.setValueAtTime(vol || 0.06, t);
+            overtone.frequency.setValueAtTime(freq * 2, t);
+            var safeVol = Math.min(0.15, Math.max(0.005, vol || 0.03));
+            gain.gain.setValueAtTime(safeVol, t);
             gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
             osc.connect(gain);
+            overtone.connect(gain);
             gain.connect(this.ctx.destination);
             osc.start(t);
+            overtone.start(t);
             osc.stop(t + dur);
+            overtone.stop(t + dur);
         },
-        click: function () {
-            if (!AppState.sound) return;
-            this.tone(920, 0.07, 'sine', 0.035, 0);
+        playSelect: function () {
+            if (!Store.sound) return;
+            this.bell(1046.50, 0.14, 0.025, 0);
         },
-        locked: function () {
-            if (!AppState.sound) return;
-            this.tone(240, 0.14, 'triangle', 0.07, 0);
-            this.tone(185, 0.22, 'triangle', 0.07, 0.11);
+        playLocked: function () {
+            if (!Store.sound) return;
+            this.bell(261.63, 0.18, 0.04, 0);
+            this.bell(220.00, 0.28, 0.04, 0.12);
         },
-        openGift: function () {
-            if (!AppState.sound) return;
-            var chord = [523.25, 659.25, 783.99, 1046.50, 1318.51];
-            for (var i = 0; i < chord.length; i++) {
-                this.tone(chord[i], 0.45, 'sine', 0.08, i * 0.07);
+        playUnbox: function () {
+            if (!Store.sound) return;
+            // Звон рождественских колокольчиков при открытии крышки
+            var notes = [523.25, 659.25, 783.99, 1046.50, 1318.51, 1567.98];
+            for (var i = 0; i < notes.length; i++) {
+                this.bell(notes[i], 0.55, 0.055, i * 0.085);
             }
+        },
+        playMovieReveal: function () {
+            if (!Store.sound) return;
+            // Магический аккорд появления постера фильма
+            this.bell(659.25, 0.9, 0.045, 0);
+            this.bell(987.77, 1.0, 0.045, 0.08);
+            this.bell(1318.51, 1.2, 0.05, 0.16);
         },
         startMusic: function () {
             var self = this;
-            if (this.isMusicPlaying || !AppState.music) return;
+            if (this.playing || !Store.music) return;
             this.init();
-            this.isMusicPlaying = true;
-            var notes = [
-                { f: 659.25, d: 0.24 }, { f: 659.25, d: 0.24 }, { f: 659.25, d: 0.48 },
-                { f: 659.25, d: 0.24 }, { f: 659.25, d: 0.24 }, { f: 659.25, d: 0.48 },
-                { f: 659.25, d: 0.24 }, { f: 783.99, d: 0.24 }, { f: 523.25, d: 0.34 }, { f: 587.33, d: 0.14 }, { f: 659.25, d: 0.75 },
-                { f: 698.46, d: 0.24 }, { f: 698.46, d: 0.24 }, { f: 698.46, d: 0.34 }, { f: 698.46, d: 0.14 },
-                { f: 698.46, d: 0.24 }, { f: 659.25, d: 0.24 }, { f: 659.25, d: 0.24 }, { f: 659.25, d: 0.24 },
-                { f: 659.25, d: 0.24 }, { f: 587.33, d: 0.24 }, { f: 587.33, d: 0.24 }, { f: 659.25, d: 0.24 }, { f: 587.33, d: 0.48 }, { f: 783.99, d: 0.65 }
+            this.playing = true;
+            // Спокойная инструментальная музыкальная шкатулка (Silent Night / Jingle Bells мягко, ~12% громкости)
+            var lullaby = [
+                { f: 392.00, d: 0.45 }, { f: 440.00, d: 0.22 }, { f: 392.00, d: 0.45 }, { f: 329.63, d: 0.9 },
+                { f: 392.00, d: 0.45 }, { f: 440.00, d: 0.22 }, { f: 392.00, d: 0.45 }, { f: 329.63, d: 0.9 },
+                { f: 587.33, d: 0.65 }, { f: 587.33, d: 0.35 }, { f: 493.88, d: 0.9 },
+                { f: 523.25, d: 0.65 }, { f: 523.25, d: 0.35 }, { f: 392.00, d: 0.9 },
+                { f: 440.00, d: 0.65 }, { f: 440.00, d: 0.35 }, { f: 523.25, d: 0.45 }, { f: 493.88, d: 0.22 }, { f: 440.00, d: 0.45 },
+                { f: 392.00, d: 0.45 }, { f: 440.00, d: 0.22 }, { f: 392.00, d: 0.45 }, { f: 329.63, d: 1.1 }
             ];
-            var i = 0;
-            function loop() {
-                if (!self.isMusicPlaying || !AppState.music) {
-                    self.isMusicPlaying = false;
+            var idx = 0;
+            function tick() {
+                if (!self.playing || !Store.music) {
+                    self.playing = false;
                     return;
                 }
-                var n = notes[i];
-                self.tone(n.f, n.d * 1.15, 'sine', 0.024, 0);
-                i = (i + 1) % notes.length;
-                self.musicTimer = setTimeout(loop, (n.d * 1000) + (i === 0 ? 1600 : 55));
+                var n = lullaby[idx];
+                self.bell(n.f, n.d * 1.4, 0.014, 0);
+                idx = (idx + 1) % lullaby.length;
+                self.musicLoop = setTimeout(tick, (n.d * 1000) + (idx === 0 ? 2200 : 120));
             }
-            loop();
+            tick();
         },
         stopMusic: function () {
-            this.isMusicPlaying = false;
-            if (this.musicTimer) clearTimeout(this.musicTimer);
+            this.playing = false;
+            if (this.musicLoop) clearTimeout(this.musicLoop);
         }
     };
 
-    // Состояние приложения и прогресс пользователя
-    var AppState = {
-        opened: [1, 2, 3],
+    // Хранилище настроек и прогресса
+    var Store = {
+        opened: [],
         favorites: [],
-        selectedDay: 4,
-        activeNav: 'calendar', // calendar | collections | favorites | settings | about
-        collectionFilter: 'all', // all | movie | cartoon | tv
-        testMode: false, // false = Праздничный режим, true = Тестовый режим
-        snow: true,
+        selectedDay: 1,
+        section: 'calendar', // calendar | favorites | settings | about
+        testMode: false,     // false = Праздничный режим, true = Тестовый режим
+        snowLevel: 2,        // 0 = выкл, 1 = лёгкий, 2 = средний, 3 = метель
         music: false,
         sound: true,
         load: function () {
             try {
                 var raw = Lampa.Storage.get(STORAGE_KEY, '');
                 if (raw) {
-                    var data = typeof raw === 'string' ? JSON.parse(raw) : raw;
-                    if (Array.isArray(data.opened)) this.opened = data.opened;
-                    if (Array.isArray(data.favorites)) this.favorites = data.favorites;
-                    if (typeof data.selectedDay === 'number') this.selectedDay = data.selectedDay;
-                    if (typeof data.testMode === 'boolean') this.testMode = data.testMode;
-                    if (typeof data.snow === 'boolean') this.snow = data.snow;
-                    if (typeof data.music === 'boolean') this.music = data.music;
-                    if (typeof data.sound === 'boolean') this.sound = data.sound;
+                    var d = typeof raw === 'string' ? JSON.parse(raw) : raw;
+                    if (Array.isArray(d.opened)) this.opened = d.opened;
+                    if (Array.isArray(d.favorites)) this.favorites = d.favorites;
+                    if (typeof d.selectedDay === 'number' && d.selectedDay >= 1 && d.selectedDay <= 31) this.selectedDay = d.selectedDay;
+                    if (typeof d.testMode === 'boolean') this.testMode = d.testMode;
+                    if (typeof d.snowLevel === 'number') this.snowLevel = d.snowLevel;
+                    if (typeof d.music === 'boolean') this.music = d.music;
+                    if (typeof d.sound === 'boolean') this.sound = d.sound;
                 }
             } catch (e) {}
         },
@@ -385,396 +167,414 @@
                     favorites: this.favorites,
                     selectedDay: this.selectedDay,
                     testMode: this.testMode,
-                    snow: this.snow,
+                    snowLevel: this.snowLevel,
                     music: this.music,
                     sound: this.sound
                 }));
             } catch (e) {}
         },
-        isUnlocked: function (day) {
+        isAvailable: function (day) {
             if (this.testMode) return true;
             var now = new Date();
-            var m = now.getMonth();
+            var m = now.getMonth(); // 11 = Декабрь
             var d = now.getDate();
-            // В декабре открываются дни <= текущего числа; в январе открыты все; вне сезона — первые 4 дня для демонстрации
             if (m === 11) return d >= day;
-            if (m === 0) return true;
-            return day <= 4;
+            if (m === 0) return true; // После 31 декабря доступны все 31
+            return false;
         },
         isOpened: function (day) {
             return this.opened.indexOf(day) !== -1;
         },
-        markOpened: function (day) {
+        setOpened: function (day) {
             if (this.opened.indexOf(day) === -1) {
                 this.opened.push(day);
                 this.save();
             }
         },
-        toggleFavorite: function (movie) {
+        toggleFav: function (item) {
             var idx = -1;
             for (var i = 0; i < this.favorites.length; i++) {
-                if (this.favorites[i].tmdb_id === movie.tmdb_id) {
-                    idx = i;
-                    break;
-                }
+                if (this.favorites[i].day === item.day) { idx = i; break; }
             }
-            if (idx === -1) this.favorites.push(movie);
+            if (idx === -1) this.favorites.push(item);
             else this.favorites.splice(idx, 1);
             this.save();
             return idx === -1;
         },
-        isFavorite: function (tmdbId) {
+        isFav: function (day) {
             for (var i = 0; i < this.favorites.length; i++) {
-                if (this.favorites[i].tmdb_id === tmdbId) return true;
+                if (this.favorites[i].day === day) return true;
             }
             return false;
         }
     };
 
-    // SVG-графика: ночной зимний пейзаж, бант подарка, логотип ANDRPROD с шапкой Санты
-    function getWinterBackdropSVG() {
-        return '<svg class="ac26-backdrop-svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">' +
+    // Кинематографический зимний фон (сказочный заснеженный город, тёплые окна, ели, северное сияние)
+    function renderWinterSceneSVG() {
+        return '<svg class="ac4-bg-svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">' +
             '<defs>' +
-                '<linearGradient id="ac26Sky" x1="0" y1="0" x2="0" y2="1">' +
-                    '<stop offset="0%" stop-color="#030816"/>' +
-                    '<stop offset="48%" stop-color="#091d3e"/>' +
-                    '<stop offset="100%" stop-color="#11315c"/>' +
+                '<linearGradient id="ac4Sky" x1="0" y1="0" x2="0" y2="1">' +
+                    '<stop offset="0%" stop-color="#020714"/>' +
+                    '<stop offset="45%" stop-color="#081b38"/>' +
+                    '<stop offset="100%" stop-color="#112f59"/>' +
                 '</linearGradient>' +
-                '<radialGradient id="ac26Aurora1" cx="50%" cy="20%" r="55%">' +
-                    '<stop offset="0%" stop-color="#00f5a0" stop-opacity="0.34"/>' +
-                    '<stop offset="50%" stop-color="#00bbf9" stop-opacity="0.16"/>' +
-                    '<stop offset="100%" stop-color="#091d3e" stop-opacity="0"/>' +
+                '<radialGradient id="ac4Aurora" cx="52%" cy="18%" r="58%">' +
+                    '<stop offset="0%" stop-color="#14f195" stop-opacity="0.28"/>' +
+                    '<stop offset="48%" stop-color="#00bbf9" stop-opacity="0.14"/>' +
+                    '<stop offset="100%" stop-color="#081b38" stop-opacity="0"/>' +
                 '</radialGradient>' +
-                '<radialGradient id="ac26WindowGlow" cx="50%" cy="50%" r="50%">' +
-                    '<stop offset="0%" stop-color="#ffdd77" stop-opacity="0.95"/>' +
+                '<radialGradient id="ac4WarmGlow" cx="50%" cy="50%" r="50%">' +
+                    '<stop offset="0%" stop-color="#ffcf56" stop-opacity="0.9"/>' +
                     '<stop offset="100%" stop-color="#ff8800" stop-opacity="0"/>' +
                 '</radialGradient>' +
-                '<linearGradient id="ac26SnowHill" x1="0" y1="0" x2="0" y2="1">' +
-                    '<stop offset="0%" stop-color="#cfe4fa"/>' +
-                    '<stop offset="45%" stop-color="#8bb3dd"/>' +
-                    '<stop offset="100%" stop-color="#4b729f"/>' +
+                '<linearGradient id="ac4SnowGround" x1="0" y1="0" x2="0" y2="1">' +
+                    '<stop offset="0%" stop-color="#cbe2fa"/>' +
+                    '<stop offset="55%" stop-color="#87b0dc"/>' +
+                    '<stop offset="100%" stop-color="#486e9c"/>' +
                 '</linearGradient>' +
             '</defs>' +
-            '<rect width="1920" height="1080" fill="url(#ac26Sky)"/>' +
-            '<ellipse class="ac26-aurora-wave" cx="960" cy="180" rx="860" ry="260" fill="url(#ac26Aurora1)"/>' +
+            '<rect width="1920" height="1080" fill="url(#ac4Sky)"/>' +
+            '<ellipse class="ac4-aurora" cx="960" cy="170" rx="920" ry="260" fill="url(#ac4Aurora)"/>' +
             // Далёкие заснеженные горы
-            '<path d="M0 640 L260 440 L520 620 L840 410 L1180 610 L1540 420 L1920 630 L1920 1080 L0 1080 Z" fill="#0c2447" opacity="0.75"/>' +
-            // Заснеженные холмы
-            '<path d="M0 780 Q460 670 980 790 T1920 750 L1920 1080 L0 1080 Z" fill="url(#ac26SnowHill)" opacity="0.45"/>' +
-            // Уютный домик слева на холме с тёплыми окнами
-            '<g transform="translate(275, 435)">' +
-                '<ellipse cx="95" cy="95" rx="130" ry="90" fill="url(#ac26WindowGlow)" opacity="0.35"/>' +
-                '<rect x="135" y="-12" width="18" height="38" fill="#2b1b17"/>' +
-                '<path d="M132 -12 Q144 -18 156 -12 Z" fill="#eef6ff"/>' +
-                '<polygon points="20,45 95,-5 170,45 170,125 20,125" fill="#2a1812"/>' +
-                '<path d="M8,50 L95,-12 L182,50 L172,62 L95,7 L18,62 Z" fill="#e6f2ff"/>' +
-                '<rect x="52" y="55" width="32" height="32" rx="3" fill="#ffb703" class="ac26-win-flicker"/>' +
-                '<line x1="68" y1="55" x2="68" y2="87" stroke="#3d2217" stroke-width="3"/>' +
-                '<line x1="52" y1="71" x2="84" y2="71" stroke="#3d2217" stroke-width="3"/>' +
-                '<rect x="106" y="55" width="32" height="32" rx="3" fill="#ff9f1c" class="ac26-win-flicker"/>' +
-                '<line x1="122" y1="55" x2="122" y2="87" stroke="#3d2217" stroke-width="3"/>' +
-                '<line x1="106" y1="71" x2="138" y2="71" stroke="#3d2217" stroke-width="3"/>' +
+            '<path d="M0 650 L280 430 L560 630 L900 400 L1240 620 L1600 420 L1920 640 L1920 1080 L0 1080 Z" fill="#0b2242" opacity="0.8"/>' +
+            '<path d="M0 780 Q480 680 960 790 T1920 755 L1920 1080 L0 1080 Z" fill="url(#ac4SnowGround)" opacity="0.45"/>' +
+            // Сказочный заснеженный городок (домики с тёплыми окнами)
+            '<g transform="translate(260, 445)">' +
+                '<ellipse cx="95" cy="95" rx="135" ry="90" fill="url(#ac4WarmGlow)" opacity="0.32"/>' +
+                '<rect x="135" y="-12" width="18" height="38" fill="#291712"/>' +
+                '<polygon points="20,45 95,-5 170,45 170,125 20,125" fill="#261510"/>' +
+                '<path d="M8,50 L95,-12 L182,50 L172,62 L95,7 L18,62 Z" fill="#eef6ff"/>' +
+                '<rect x="52" y="56" width="30" height="30" rx="3" fill="#ffb703" class="ac4-win"/>' +
+                '<rect x="106" y="56" width="30" height="30" rx="3" fill="#ff9f1c" class="ac4-win"/>' +
             '</g>' +
-            // Уютный домик справа вдали
-            '<g transform="translate(1430, 520) scale(0.85)">' +
-                '<ellipse cx="90" cy="85" rx="110" ry="75" fill="url(#ac26WindowGlow)" opacity="0.3"/>' +
-                '<polygon points="20,45 90,0 160,45 160,115 20,115" fill="#221512"/>' +
-                '<path d="M10,48 L90,-6 L170,48 L162,58 L90,8 L18,58 Z" fill="#dcebfa"/>' +
-                '<rect x="55" y="55" width="26" height="26" rx="2" fill="#ffb703" class="ac26-win-flicker"/>' +
-                '<rect x="98" y="55" width="26" height="26" rx="2" fill="#ffb703" class="ac26-win-flicker"/>' +
+            '<g transform="translate(1420, 495) scale(0.9)">' +
+                '<ellipse cx="110" cy="90" rx="140" ry="85" fill="url(#ac4WarmGlow)" opacity="0.28"/>' +
+                '<polygon points="15,50 85,5 155,50 155,120 15,120" fill="#22130f"/>' +
+                '<path d="M5,53 L85,-2 L165,53 L157,63 L85,10 L13,63 Z" fill="#e6f2ff"/>' +
+                '<rect x="48" y="60" width="26" height="26" rx="2" fill="#ffb703" class="ac4-win"/>' +
+                '<rect x="92" y="60" width="26" height="26" rx="2" fill="#ffb703" class="ac4-win"/>' +
+                '<polygon points="145,65 200,25 255,65 255,125 145,125" fill="#1d110e"/>' +
+                '<path d="M137,68 L200,19 L263,68 L256,77 L200,30 L144,77 Z" fill="#eef6ff"/>' +
+                '<rect x="184" y="74" width="28" height="28" rx="2" fill="#ff9f1c" class="ac4-win"/>' +
             '</g>' +
-            // Силуэты заснеженных елей
-            '<g fill="#081a33">' +
-                '<polygon points="70,790 120,560 170,790"/>' +
-                '<polygon points="150,810 215,520 280,810"/>' +
-                '<polygon points="1650,800 1715,530 1780,800"/>' +
-                '<polygon points="1750,820 1825,500 1900,820"/>' +
+            // Заснеженные ели
+            '<g fill="#071830">' +
+                '<polygon points="60,810 115,550 170,810"/>' +
+                '<polygon points="145,830 215,510 285,830"/>' +
+                '<polygon points="1650,815 1715,525 1780,815"/>' +
+                '<polygon points="1755,835 1830,490 1905,835"/>' +
             '</g>' +
-            // Нижний сугроб переднего плана
-            '<path d="M0 950 Q480 910 960 955 T1920 935 L1920 1080 L0 1080 Z" fill="#d9ebfc"/>' +
-            '<path d="M0 990 Q540 965 1100 1000 T1920 980 L1920 1080 L0 1080 Z" fill="#eef6ff"/>' +
-            // Старинный фонарь слева внизу с тёплым огоньком
-            '<g transform="translate(155, 760)">' +
-                '<ellipse cx="55" cy="145" rx="95" ry="95" fill="url(#ac26WindowGlow)" opacity="0.65"/>' +
-                '<rect x="49" y="210" width="12" height="75" fill="#1b2230"/>' +
-                '<polygon points="22,95 55,68 88,95" fill="#1b2230"/>' +
+            // Сугробы переднего плана
+            '<path d="M0 955 Q480 915 960 960 T1920 940 L1920 1080 L0 1080 Z" fill="#d9ebfc"/>' +
+            '<path d="M0 995 Q540 970 1100 1005 T1920 985 L1920 1080 L0 1080 Z" fill="#f0f7ff"/>' +
+            // Старинный фонарь слева
+            '<g transform="translate(145, 765)">' +
+                '<ellipse cx="55" cy="145" rx="95" ry="95" fill="url(#ac4WarmGlow)" opacity="0.6"/>' +
+                '<rect x="49" y="205" width="12" height="75" fill="#18202e"/>' +
+                '<polygon points="22,95 55,68 88,95" fill="#18202e"/>' +
                 '<path d="M20,95 Q55,64 90,95 Z" fill="#ffffff"/>' +
                 '<polygon points="28,95 82,95 74,195 36,195" fill="#ffb703" opacity="0.88"/>' +
-                '<ellipse cx="55" cy="148" rx="14" ry="24" fill="#fff8d6"/>' +
-                '<line x1="28" y1="95" x2="36" y2="195" stroke="#1b2230" stroke-width="4"/>' +
-                '<line x1="82" y1="95" x2="74" y2="195" stroke="#1b2230" stroke-width="4"/>' +
-                '<line x1="55" y1="95" x2="55" y2="195" stroke="#1b2230" stroke-width="3"/>' +
-                '<rect x="32" y="195" width="46" height="10" rx="3" fill="#1b2230"/>' +
-            '</g>' +
-            // Подарок в сугробе слева внизу (как на референсе)
-            '<g transform="translate(22, 895)">' +
-                '<rect x="0" y="22" width="125" height="105" rx="10" fill="#a80d22"/>' +
-                '<rect x="-6" y="12" width="137" height="22" rx="6" fill="#c9182b"/>' +
-                '<rect x="52" y="12" width="20" height="115" fill="#f4b41a"/>' +
-                '<rect x="-6" y="62" width="137" height="16" fill="#f4b41a"/>' +
-                '<path d="M62 14 C35 -12 18 12 62 16 C106 12 89 -12 62 14 Z" fill="#ffd166"/>' +
-                '<path d="M-4 14 Q30 4 62 14 Q94 4 128 14 Q95 22 62 18 Q28 22 -4 14 Z" fill="#ffffff"/>' +
+                '<ellipse cx="55" cy="148" rx="14" ry="24" fill="#fff9db"/>' +
+                '<rect x="32" y="195" width="46" height="10" rx="3" fill="#18202e"/>' +
             '</g>' +
         '</svg>';
     }
 
-    // SVG золотого объёмного банта на крышке каждого из 24 подарков
-    function getGiftBowSVG() {
-        return '<svg class="ac26-gift-bow" viewBox="0 0 100 36" xmlns="http://www.w3.org/2000/svg">' +
+    // Фирменный логотип ANDRPROD с инеем, объёмом, свечением и новогодней шапочкой
+    function renderAndrprodBrandSVG() {
+        return '<div class="ac4-brand-wrap">' +
+            '<svg class="ac4-brand-svg" viewBox="0 0 640 128" xmlns="http://www.w3.org/2000/svg">' +
+                '<defs>' +
+                    '<linearGradient id="ac4MetalIce" x1="0" y1="0" x2="0" y2="1">' +
+                        '<stop offset="0%" stop-color="#ffffff"/>' +
+                        '<stop offset="38%" stop-color="#d4ecff"/>' +
+                        '<stop offset="72%" stop-color="#68a8e8"/>' +
+                        '<stop offset="100%" stop-color="#275b99"/>' +
+                    '</linearGradient>' +
+                    '<linearGradient id="ac4SnowCap" x1="0" y1="0" x2="0" y2="1">' +
+                        '<stop offset="0%" stop-color="#ffffff"/>' +
+                        '<stop offset="100%" stop-color="#cfe6ff"/>' +
+                    '</linearGradient>' +
+                    '<linearGradient id="ac4SantaCap" x1="0" y1="0" x2="1" y2="1">' +
+                        '<stop offset="0%" stop-color="#ff3b4e"/>' +
+                        '<stop offset="65%" stop-color="#c41225"/>' +
+                        '<stop offset="100%" stop-color="#780612"/>' +
+                    '</linearGradient>' +
+                    '<filter id="ac4LogoGlow" x="-15%" y="-15%" width="130%" height="130%">' +
+                        '<feDropShadow dx="0" dy="5" stdDeviation="3" flood-color="#0b2242" flood-opacity="0.95"/>' +
+                        '<feDropShadow dx="0" dy="0" stdDeviation="8" flood-color="#9ad0ff" flood-opacity="0.55"/>' +
+                    '</filter>' +
+                '</defs>' +
+                // Объёмная подложка букв (3D экструзия)
+                '<text x="305" y="96" text-anchor="middle" font-family="Arial Black, Impact, sans-serif" font-weight="900" font-size="76" letter-spacing="4" fill="#13335c">ANDRPROD</text>' +
+                // Основные ледяные буквы ANDRPROD
+                '<text x="305" y="91" text-anchor="middle" font-family="Arial Black, Impact, sans-serif" font-weight="900" font-size="76" letter-spacing="4" fill="url(#ac4MetalIce)" stroke="#ffffff" stroke-width="1.5" filter="url(#ac4LogoGlow)">ANDRPROD</text>' +
+                // Иней и снежные шапочки на верхних гранях букв
+                '<path d="M74 36 Q95 28 118 36 Q135 30 156 36 Q178 28 205 36 Q230 29 258 36 Q285 28 315 36 Q345 29 375 36 Q405 28 435 36 Q465 30 492 36 Q470 43 440 40 Q410 44 380 40 Q345 45 315 40 Q280 44 250 40 Q215 45 180 40 Q140 44 105 40 Q88 43 74 36 Z" fill="url(#ac4SnowCap)" opacity="0.92"/>' +
+                // Маленькие сосульки и звёздочки инея
+                '<polygon points="122,40 126,53 130,40" fill="#e6f4ff" opacity="0.9"/>' +
+                '<polygon points="248,40 251,51 254,40" fill="#e6f4ff" opacity="0.9"/>' +
+                '<polygon points="376,40 380,54 384,40" fill="#e6f4ff" opacity="0.9"/>' +
+                '<circle cx="96" cy="24" r="2.5" fill="#ffffff"/>' +
+                '<circle cx="310" cy="20" r="3" fill="#ffe484"/>' +
+                // Праздничная шапочка Санты на правой букве D
+                '<g transform="translate(476, 4) rotate(10)">' +
+                    '<path d="M12 46 C20 10, 62 0, 90 26 C100 35, 100 48, 96 56 C88 46, 80 37, 67 37 C45 37, 25 44, 12 46 Z" fill="url(#ac4SantaCap)"/>' +
+                    '<path d="M5 44 Q32 35 66 43 Q72 50 66 56 Q32 50 5 56 Q-1 50 5 44 Z" fill="#ffffff"/>' +
+                    '<circle cx="96" cy="57" r="11" fill="#ffffff"/>' +
+                '</g>' +
+            '</svg>' +
+        '</div>';
+    }
+
+    // Объёмный золотой бант подарка
+    function renderGiftBowSVG() {
+        return '<svg class="ac4-gift-bow" viewBox="0 0 100 36" xmlns="http://www.w3.org/2000/svg">' +
             '<defs>' +
-                '<linearGradient id="ac26GoldBow" x1="0" y1="0" x2="1" y2="1">' +
-                    '<stop offset="0%" stop-color="#fff1a8"/>' +
+                '<linearGradient id="ac4BowGrad" x1="0" y1="0" x2="1" y2="1">' +
+                    '<stop offset="0%" stop-color="#fff3b0"/>' +
                     '<stop offset="45%" stop-color="#f7b733"/>' +
-                    '<stop offset="100%" stop-color="#b87308"/>' +
+                    '<stop offset="100%" stop-color="#b57107"/>' +
                 '</linearGradient>' +
             '</defs>' +
-            '<path d="M48 26 C24 2, 8 18, 22 29 C32 35, 44 30, 48 26 Z" fill="url(#ac26GoldBow)" stroke="#8a5200" stroke-width="1"/>' +
-            '<path d="M52 26 C76 2, 92 18, 78 29 C68 35, 56 30, 52 26 Z" fill="url(#ac26GoldBow)" stroke="#8a5200" stroke-width="1"/>' +
-            '<rect x="44" y="20" width="12" height="13" rx="4" fill="#ffd166" stroke="#8a5200" stroke-width="1"/>' +
+            '<path d="M48 26 C22 2, 6 18, 21 29 C31 35, 44 30, 48 26 Z" fill="url(#ac4BowGrad)" stroke="#7a4700" stroke-width="1"/>' +
+            '<path d="M52 26 C78 2, 94 18, 79 29 C69 35, 56 30, 52 26 Z" fill="url(#ac4BowGrad)" stroke="#7a4700" stroke-width="1"/>' +
+            '<rect x="44" y="20" width="12" height="13" rx="4" fill="#ffd166" stroke="#7a4700" stroke-width="1"/>' +
         '</svg>';
     }
 
-    // SVG шапки Санты на логотипе ANDRPROD
-    function getSantaHatSVG() {
-        return '<svg class="ac26-santa-hat" viewBox="0 0 140 105" xmlns="http://www.w3.org/2000/svg">' +
-            '<defs>' +
-                '<linearGradient id="ac26HatRed" x1="0" y1="0" x2="1" y2="1">' +
-                    '<stop offset="0%" stop-color="#ff3b4e"/>' +
-                    '<stop offset="60%" stop-color="#c91427"/>' +
-                    '<stop offset="100%" stop-color="#7d0714"/>' +
-                '</linearGradient>' +
-            '</defs>' +
-            '<path d="M18 66 C26 18, 78 4, 114 38 C126 49, 126 66, 122 76 C112 64, 102 52, 86 52 C58 52, 34 62, 18 66 Z" fill="url(#ac26HatRed)"/>' +
-            '<path d="M10 64 Q42 52 84 62 Q92 70 84 78 Q42 70 10 78 Q2 71 10 64 Z" fill="#ffffff"/>' +
-            '<circle cx="122" cy="78" r="14" fill="#ffffff"/>' +
-        '</svg>';
-    }
-
-    // Инъекция CSS стилей (полный редизайн под референс)
-    function injectStyles() {
-        if (document.getElementById('ac26-styles-v3')) return;
+    // Стили всего приложения
+    function injectCSS() {
+        if (document.getElementById('ac4-styles')) return;
         var css = '\
-        .ac26-root { position: relative; width: 100%; min-height: 100vh; overflow: hidden; color: #fff; font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif; select-user: none; }\
-        .ac26-backdrop-svg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }\
-        .ac26-snow-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }\
-        @keyframes ac26Aurora { 0%, 100% { transform: translateX(-3%) scaleY(1); opacity: 0.85; } 50% { transform: translateX(3%) scaleY(1.12); opacity: 1; } }\
-        .ac26-aurora-wave { animation: ac26Aurora 11s ease-in-out infinite; }\
-        @keyframes ac26Flicker { 0%, 100% { opacity: 1; } 50% { opacity: 0.78; } }\
-        .ac26-win-flicker { animation: ac26Flicker 3.5s ease-in-out infinite; }\
+        .ac4-app { position: relative; width: 100%; min-height: 100vh; overflow: hidden; color: #fff; font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif; user-select: none; }\
+        .ac4-bg-svg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }\
+        .ac4-snow-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }\
+        @keyframes ac4AuroraMove { 0%, 100% { transform: translateX(-3%) scaleY(1); opacity: 0.85; } 50% { transform: translateX(3%) scaleY(1.12); opacity: 1; } }\
+        .ac4-aurora { animation: ac4AuroraMove 12s ease-in-out infinite; }\
+        @keyframes ac4WinPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.72; } }\
+        .ac4-win { animation: ac4WinPulse 3.6s ease-in-out infinite; }\
         \
-        /* Верхняя гирлянда с мерцающими огоньками */\
-        .ac26-garland { position: fixed; top: -4px; left: 0; right: 0; height: 34px; z-index: 3; pointer-events: none; display: flex; justify-content: space-around; padding: 0 30px; }\
-        .ac26-bulb { width: 10px; height: 14px; border-radius: 50% 50% 50% 50% / 35% 35% 65% 65%; animation: ac26BulbGlow 2.4s infinite alternate; }\
-        .ac26-bulb:nth-child(odd) { background: #ffd166; box-shadow: 0 2px 14px 4px rgba(255, 209, 102, 0.85); margin-top: 8px; }\
-        .ac26-bulb:nth-child(even) { background: #ff9f1c; box-shadow: 0 2px 14px 4px rgba(255, 159, 28, 0.85); margin-top: 15px; animation-delay: 1.1s; }\
-        @keyframes ac26BulbGlow { 0% { opacity: 0.55; transform: scale(0.92); } 100% { opacity: 1; transform: scale(1.12); } }\
+        /* Верхняя гирлянда */\
+        .ac4-garland { position: fixed; top: -4px; left: 0; right: 0; height: 32px; z-index: 3; pointer-events: none; display: flex; justify-content: space-around; padding: 0 24px; }\
+        .ac4-bulb { width: 10px; height: 14px; border-radius: 50% 50% 50% 50% / 35% 35% 65% 65%; animation: ac4Bulb 2.4s infinite alternate; }\
+        .ac4-bulb:nth-child(odd) { background: #ffd166; box-shadow: 0 2px 14px 4px rgba(255, 209, 102, 0.85); margin-top: 7px; }\
+        .ac4-bulb:nth-child(even) { background: #ff9f1c; box-shadow: 0 2px 14px 4px rgba(255, 159, 28, 0.85); margin-top: 14px; animation-delay: 1.1s; }\
+        @keyframes ac4Bulb { 0% { opacity: 0.55; transform: scale(0.92); } 100% { opacity: 1; transform: scale(1.14); } }\
         \
-        /* Основной контейнер поверх фона */\
-        .ac26-stage { position: relative; z-index: 4; display: flex; flex-direction: column; justify-content: space-between; min-height: 100vh; padding: 18px 34px 20px; box-sizing: border-box; }\
+        /* Основной слой */\
+        .ac4-layout { position: relative; z-index: 4; display: flex; flex-direction: column; justify-content: space-between; min-height: 100vh; padding: 14px 34px 18px; box-sizing: border-box; }\
         \
-        /* Верхняя шапка: слева лого, по центру ANDRPROD, справа таймер */\
-        .ac26-topbar { display: grid; grid-template-columns: 230px 1fr 330px; align-items: start; gap: 16px; margin-bottom: 10px; }\
-        .ac26-corner-logo { display: flex; flex-direction: column; align-items: center; width: 145px; padding-top: 6px; text-align: center; }\
-        .ac26-corner-logo svg { width: 42px; height: 42px; filter: drop-shadow(0 0 10px rgba(200,235,255,0.8)); }\
-        .ac26-corner-logo span { margin-top: 4px; font-size: 15px; font-weight: 800; letter-spacing: 1.5px; line-height: 1.1; color: #f0f7ff; text-shadow: 0 2px 8px rgba(0,0,0,0.8); }\
+        /* Шапка */\
+        .ac4-header { display: grid; grid-template-columns: 230px 1fr 330px; align-items: center; gap: 16px; margin-bottom: 6px; }\
+        .ac4-left-emblem { display: flex; align-items: center; gap: 12px; padding-left: 8px; }\
+        .ac4-left-emblem svg { width: 38px; height: 38px; filter: drop-shadow(0 0 10px rgba(190,230,255,0.85)); }\
+        .ac4-left-emblem div { font-size: 14px; font-weight: 800; letter-spacing: 1.5px; line-height: 1.15; color: #f0f7ff; text-shadow: 0 2px 8px rgba(0,0,0,0.85); }\
         \
-        /* Центральный заголовок ANDRPROD со снегом и шапкой Санты */\
-        .ac26-hero { display: flex; flex-direction: column; align-items: center; text-align: center; position: relative; }\
-        .ac26-andrprod-wrap { position: relative; display: inline-block; padding: 4px 16px 0; }\
-        .ac26-andrprod-text { font-size: 54px; font-weight: 900; letter-spacing: 3px; line-height: 1; text-transform: uppercase; background: linear-gradient(180deg, #ffffff 0%, #bae0ff 42%, #5ea3e8 78%, #2c66a8 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 4px 0 #15365e) drop-shadow(0 8px 18px rgba(0,0,0,0.75)); position: relative; }\
-        .ac26-andrprod-snow { position: absolute; top: 1px; left: 14px; right: 14px; height: 14px; background: linear-gradient(180deg, #ffffff 65%, #cde6ff 100%); border-radius: 12px 12px 6px 6px; box-shadow: 0 3px 6px rgba(10,30,60,0.45); pointer-events: none; }\
-        .ac26-santa-hat { position: absolute; top: -24px; right: -22px; width: 86px; height: 66px; transform: rotate(8deg); filter: drop-shadow(0 6px 10px rgba(0,0,0,0.6)); pointer-events: none; }\
-        .ac26-gold-title { margin-top: 4px; font-size: 25px; font-weight: 900; letter-spacing: 2px; background: linear-gradient(180deg, #fff5c0 0%, #ffd166 50%, #d48c17 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 2px 6px rgba(0,0,0,0.85)); display: flex; align-items: center; gap: 10px; }\
-        .ac26-ribbon { margin-top: 5px; padding: 5px 28px; background: linear-gradient(90deg, rgba(130,12,28,0.15) 0%, #9e1124 18%, #bd172d 50%, #9e1124 82%, rgba(130,12,28,0.15) 100%); border-top: 1px solid rgba(255,215,120,0.45); border-bottom: 1px solid rgba(255,215,120,0.45); font-size: 13px; font-weight: 600; color: #fff7e6; letter-spacing: 0.4px; text-shadow: 0 1px 4px rgba(0,0,0,0.8); }\
+        .ac4-center-brand { display: flex; flex-direction: column; align-items: center; text-align: center; }\
+        .ac4-brand-wrap { height: 74px; display: flex; align-items: center; justify-content: center; }\
+        .ac4-brand-svg { height: 84px; width: auto; overflow: visible; }\
+        .ac4-subtitle-gold { font-size: 21px; font-weight: 900; letter-spacing: 2.2px; background: linear-gradient(180deg, #fff6c7 0%, #ffd166 50%, #d48c17 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 2px 6px rgba(0,0,0,0.9)); }\
         \
-        /* Правый блок таймера со снегом на крышке */\
-        .ac26-timer-card { position: relative; margin-top: 12px; display: flex; align-items: center; justify-content: space-between; padding: 12px 18px; border-radius: 18px; background: rgba(11, 24, 48, 0.72); border: 1px solid rgba(185, 220, 255, 0.28); backdrop-filter: blur(10px); box-shadow: 0 10px 28px rgba(0,0,0,0.5); }\
-        .ac26-timer-card::before { content: ""; position: absolute; top: -7px; left: 10px; right: 10px; height: 12px; background: linear-gradient(180deg, #ffffff 55%, #cce3fa 100%); border-radius: 12px; box-shadow: 0 3px 6px rgba(0,0,0,0.35); }\
-        .ac26-timer-col { display: flex; align-items: center; gap: 10px; }\
-        .ac26-timer-divider { width: 1px; height: 34px; background: rgba(255,255,255,0.16); }\
-        .ac26-timer-lbl { font-size: 11px; color: #b8d0eb; }\
-        .ac26-timer-val-gold { font-size: 20px; font-weight: 800; color: #ffd166; letter-spacing: 1px; text-shadow: 0 0 12px rgba(255,209,102,0.45); }\
-        .ac26-timer-val-white { font-size: 16px; font-weight: 700; color: #ffffff; }\
+        /* Капсула таймера справа */\
+        .ac4-timer-box { position: relative; display: flex; align-items: center; justify-content: space-between; padding: 11px 18px; border-radius: 18px; background: rgba(10, 22, 44, 0.76); border: 1px solid rgba(185, 220, 255, 0.3); backdrop-filter: blur(10px); box-shadow: 0 10px 26px rgba(0,0,0,0.55); }\
+        .ac4-timer-box::before { content: ""; position: absolute; top: -6px; left: 12px; right: 12px; height: 11px; background: linear-gradient(180deg, #ffffff 55%, #cce3fa 100%); border-radius: 12px; }\
+        .ac4-timer-col { display: flex; align-items: center; gap: 9px; }\
+        .ac4-timer-sep { width: 1px; height: 32px; background: rgba(255,255,255,0.16); }\
+        .ac4-t-lbl { font-size: 11px; color: #b8d0eb; }\
+        .ac4-t-gold { font-size: 19px; font-weight: 800; color: #ffd166; letter-spacing: 0.8px; }\
+        .ac4-t-white { font-size: 15px; font-weight: 700; color: #ffffff; }\
         \
-        /* Основная 3-колоночная сетка: Меню | 24 Подарка | Панель дня */\
-        .ac26-workspace { display: grid; grid-template-columns: 225px 1fr 330px; gap: 22px; align-items: stretch; flex: 1; margin: 4px 0 12px; }\
+        /* Рабочая зона: Слева меню (4 пункта) | Справа 31 подарок или выбранный раздел */\
+        .ac4-body { display: grid; grid-template-columns: 230px 1fr; gap: 24px; align-items: stretch; flex: 1; margin: 6px 0 12px; }\
         \
-        /* Левое стеклянное боковое меню */\
-        .ac26-sidebar { display: flex; flex-direction: column; justify-content: space-between; padding: 16px 12px; border-radius: 22px; background: rgba(12, 26, 52, 0.68); border: 1px solid rgba(180, 215, 255, 0.22); backdrop-filter: blur(12px); box-shadow: 0 12px 32px rgba(0,0,0,0.45); }\
-        .ac26-nav-list { display: flex; flex-direction: column; gap: 8px; }\
-        .ac26-nav-item { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; color: #dbeafe; font-size: 15px; font-weight: 600; cursor: pointer; border: 1px solid transparent; transition: all 0.2s ease; }\
-        .ac26-nav-item.is-active { background: rgba(255, 209, 102, 0.14); border-color: rgba(255, 209, 102, 0.55); color: #fff; }\
-        .ac26-nav-item.focus, .ac26-nav-item:hover { background: linear-gradient(90deg, rgba(255,209,102,0.28), rgba(255,170,40,0.12)); border: 1.5px solid #ffd166; color: #ffffff; box-shadow: 0 0 18px rgba(255,209,102,0.45); transform: translateX(3px); }\
-        .ac26-nav-ico { width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; color: #ffd166; }\
+        /* Боковое меню (ровно 4 пункта) */\
+        .ac4-menu { display: flex; flex-direction: column; justify-content: space-between; padding: 18px 14px; border-radius: 22px; background: rgba(11, 24, 48, 0.72); border: 1px solid rgba(185, 220, 255, 0.24); backdrop-filter: blur(12px); box-shadow: 0 14px 34px rgba(0,0,0,0.5); }\
+        .ac4-menu-items { display: flex; flex-direction: column; gap: 10px; }\
+        .ac4-menu-btn { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 14px; color: #dbeafe; font-size: 16px; font-weight: 700; cursor: pointer; border: 1.5px solid transparent; transition: all 0.2s ease; }\
+        .ac4-menu-btn.is-current { background: rgba(255, 209, 102, 0.14); border-color: rgba(255, 209, 102, 0.55); color: #ffffff; }\
+        .ac4-menu-btn.focus, .ac4-menu-btn:hover { background: linear-gradient(90deg, rgba(255,209,102,0.32), rgba(255,170,40,0.14)); border-color: #ffd166; color: #ffffff; box-shadow: 0 0 20px rgba(255,209,102,0.5); transform: translateX(4px); }\
         \
-        /* Центральная сетка 24 объёмных подарков (6x4) */\
-        .ac26-gifts-grid { display: grid; grid-template-columns: repeat(6, 1fr); grid-template-rows: repeat(4, 1fr); gap: 14px 16px; align-items: center; justify-items: center; padding: 6px 4px; }\
-        .ac26-gift { position: relative; width: 100%; max-width: 126px; height: 106px; border-radius: 12px; background: linear-gradient(155deg, #d61c33 0%, #9b0b1e 65%, #690512 100%); box-shadow: 0 10px 18px rgba(0,0,0,0.6), inset 0 2px 6px rgba(255,140,150,0.35); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: transform 0.22s ease, box-shadow 0.22s ease; }\
-        /* Крышка коробки */\
-        .ac26-gift-lid { position: absolute; top: -4px; left: -4px; right: -4px; height: 22px; border-radius: 8px; background: linear-gradient(180deg, #e6223a 0%, #a80d22 100%); box-shadow: 0 4px 8px rgba(0,0,0,0.45); z-index: 2; }\
-        /* Снежная шапочка на крышке подарка */\
-        .ac26-gift-snow { position: absolute; top: -7px; left: -2px; right: -2px; height: 11px; background: linear-gradient(180deg, #ffffff 60%, #d4e8ff 100%); border-radius: 10px 10px 5px 5px; z-index: 3; box-shadow: 0 2px 4px rgba(0,0,0,0.25); }\
-        /* Золотая лента вертикальная */\
-        .ac26-gift-ribbon-v { position: absolute; top: -4px; bottom: 0; left: 50%; width: 16px; transform: translateX(-50%); background: linear-gradient(90deg, #b57b0c 0%, #ffd56b 45%, #fff0b3 55%, #c78810 100%); z-index: 2; box-shadow: 0 0 6px rgba(0,0,0,0.35); }\
-        /* Золотой бант сверху */\
-        .ac26-gift-bow { position: absolute; top: -24px; left: 50%; transform: translateX(-50%); width: 66px; height: 26px; z-index: 4; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.5)); pointer-events: none; }\
-        /* Номер дня */\
-        .ac26-gift-num { position: relative; z-index: 5; margin-top: 8px; font-size: 28px; font-weight: 900; color: #fff8e7; text-shadow: 0 2px 6px rgba(60, 5, 10, 0.95), 0 0 12px rgba(255, 209, 102, 0.4); line-height: 1; }\
-        /* Замочек на закрытом подарке */\
-        .ac26-gift-lock { position: relative; z-index: 5; margin-top: 4px; width: 16px; height: 16px; color: #f8fafc; opacity: 0.92; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.8)); }\
-        /* Галочка в кружочке на открытом подарке */\
-        .ac26-gift-check { position: absolute; bottom: 7px; right: 7px; z-index: 6; width: 20px; height: 20px; border-radius: 50%; background: rgba(15, 35, 25, 0.75); border: 1.5px solid #ffffff; color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 900; box-shadow: 0 2px 6px rgba(0,0,0,0.6); }\
-        /* Состояния подарка */\
-        .ac26-gift.is-opened { background: linear-gradient(155deg, #c92a2a 0%, #8f1d1d 55%, #b5651d 100%); }\
-        .ac26-gift.is-locked { filter: brightness(0.86); }\
-        .ac26-gift.is-selected, .ac26-gift.focus, .ac26-gift:hover { transform: scale(1.08) translateY(-2px); box-shadow: 0 0 28px 6px rgba(255, 204, 64, 0.9), 0 12px 24px rgba(0,0,0,0.7), inset 0 0 16px rgba(255, 235, 150, 0.65); z-index: 10; }\
-        .ac26-gift.is-selected::after, .ac26-gift.focus::after { content: ""; position: absolute; inset: -3px; border-radius: 14px; border: 2px solid #ffe484; pointer-events: none; z-index: 7; }\
+        .ac4-menu-hint { padding: 12px; border-radius: 14px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); font-size: 12px; color: #cbd5e1; line-height: 1.45; }\
+        .ac4-menu-hint b { color: #ffd166; }\
         \
-        /* Правая панель выбранного дня со снегом сверху и веером из 3 постеров */\
-        .ac26-right-panel { position: relative; display: flex; flex-direction: column; justify-content: space-between; padding: 18px 20px 20px; border-radius: 24px; background: rgba(11, 23, 46, 0.78); border: 1px solid rgba(190, 225, 255, 0.3); backdrop-filter: blur(12px); box-shadow: 0 16px 38px rgba(0,0,0,0.6); }\
-        .ac26-right-panel::before { content: ""; position: absolute; top: -8px; left: 12px; right: 12px; height: 14px; background: linear-gradient(180deg, #ffffff 55%, #cce3fa 100%); border-radius: 14px; box-shadow: 0 4px 8px rgba(0,0,0,0.35); }\
-        .ac26-day-heading { text-align: center; font-size: 28px; font-weight: 800; color: #ffebb3; text-shadow: 0 2px 10px rgba(0,0,0,0.8); margin-bottom: 10px; }\
+        /* Симметричная сетка на 31 подарок (8 колонок x 4 ряда, последний ряд центрирован) */\
+        .ac4-calendar-area { display: flex; flex-direction: column; justify-content: center; }\
+        .ac4-grid-31 { display: grid; grid-template-columns: repeat(8, 1fr); gap: 16px 14px; align-items: center; justify-items: center; padding: 8px 6px; }\
         \
-        /* Веер из 3 постеров фильмов */\
-        .ac26-posters-fan { position: relative; height: 195px; display: flex; align-items: center; justify-content: center; margin: 4px 0 12px; }\
-        .ac26-fan-card { position: absolute; width: 112px; height: 164px; border-radius: 12px; background-size: cover; background-position: center; background-color: #16294a; border: 1.5px solid rgba(255,255,255,0.45); box-shadow: 0 10px 22px rgba(0,0,0,0.75); overflow: hidden; transition: transform 0.3s ease; }\
-        .ac26-fan-card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 7px; background: linear-gradient(180deg, rgba(255,255,255,0.9), rgba(255,255,255,0)); }\
-        .ac26-fan-card.pos-0 { transform: translateX(-68px) rotate(-8deg) scale(0.92); z-index: 1; }\
-        .ac26-fan-card.pos-1 { transform: translateX(0px) rotate(0deg) scale(1.04); z-index: 3; border-color: #ffd166; box-shadow: 0 14px 28px rgba(0,0,0,0.85); }\
-        .ac26-fan-card.pos-2 { transform: translateX(68px) rotate(8deg) scale(0.92); z-index: 2; }\
-        .ac26-fan-caption { position: absolute; bottom: 0; left: 0; right: 0; padding: 18px 6px 6px; background: linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.92) 100%); font-size: 11px; font-weight: 800; color: #ffd166; text-align: center; line-height: 1.15; }\
+        /* Объёмная 3D подарочная коробка */\
+        .ac4-box { position: relative; width: 100%; max-width: 132px; height: 102px; border-radius: 12px; background: linear-gradient(155deg, #db1f37 0%, #9c0c1f 62%, #660511 100%); box-shadow: 0 10px 20px rgba(0,0,0,0.62), inset 0 2px 6px rgba(255,150,160,0.35); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: transform 0.22s ease, box-shadow 0.22s ease; }\
+        .ac4-box-lid { position: absolute; top: -4px; left: -4px; right: -4px; height: 21px; border-radius: 8px; background: linear-gradient(180deg, #eb263e 0%, #a80d22 100%); box-shadow: 0 4px 8px rgba(0,0,0,0.45); z-index: 2; }\
+        .ac4-box-snow { position: absolute; top: -7px; left: -2px; right: -2px; height: 10px; background: linear-gradient(180deg, #ffffff 60%, #d4e8ff 100%); border-radius: 10px 10px 5px 5px; z-index: 3; }\
+        .ac4-box-ribbon { position: absolute; top: -4px; bottom: 0; left: 50%; width: 15px; transform: translateX(-50%); background: linear-gradient(90deg, #b57b0c 0%, #ffd56b 45%, #fff0b3 55%, #c78810 100%); z-index: 2; }\
+        .ac4-gift-bow { position: absolute; top: -23px; left: 50%; transform: translateX(-50%); width: 62px; height: 25px; z-index: 4; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.5)); pointer-events: none; }\
+        .ac4-box-day { position: relative; z-index: 5; margin-top: 8px; font-size: 27px; font-weight: 900; color: #fff8e7; text-shadow: 0 2px 6px rgba(55, 5, 10, 0.95); line-height: 1; }\
+        .ac4-box-status { position: relative; z-index: 5; margin-top: 4px; font-size: 11px; font-weight: 700; color: #ffe8a3; text-shadow: 0 1px 4px rgba(0,0,0,0.9); }\
+        .ac4-box-check { position: absolute; bottom: 6px; right: 6px; z-index: 6; width: 20px; height: 20px; border-radius: 50%; background: rgba(16, 185, 129, 0.9); border: 1.5px solid #ffffff; color: #fff; font-size: 12px; font-weight: 900; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(0,0,0,0.6); }\
         \
-        .ac26-theme-row { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 8px; }\
-        .ac26-theme-icon { color: #ffd166; flex-shrink: 0; margin-top: 2px; }\
-        .ac26-theme-title { font-size: 18px; font-weight: 800; color: #ffffff; line-height: 1.2; }\
-        .ac26-theme-desc { font-size: 13px; color: #cbd5e1; line-height: 1.45; margin-bottom: 14px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }\
+        /* Состояния подарка: закрытый, доступный, открытый, выбранный */\
+        .ac4-box.st-locked { filter: brightness(0.84); }\
+        .ac4-box.st-avail { box-shadow: 0 10px 22px rgba(0,0,0,0.65), 0 0 14px rgba(255, 209, 102, 0.35); }\
+        .ac4-box.st-opened { background: linear-gradient(155deg, #c92a2a 0%, #8a1919 52%, #b5691d 100%); }\
+        .ac4-box.focus, .ac4-box:hover { transform: scale(1.1) translateY(-3px); box-shadow: 0 0 30px 7px rgba(255, 209, 102, 0.92), 0 14px 26px rgba(0,0,0,0.75); z-index: 12; }\
+        .ac4-box.focus::after { content: ""; position: absolute; inset: -3px; border-radius: 14px; border: 2px solid #fff0a8; pointer-events: none; z-index: 8; }\
         \
-        .ac26-open-btn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 13px 18px; border-radius: 14px; background: linear-gradient(180deg, #f6c453 0%, #c98a1e 100%); border: 1.5px solid #fff2b2; color: #ffffff; font-size: 16px; font-weight: 800; text-shadow: 0 1px 3px rgba(60,35,0,0.8); box-shadow: 0 6px 20px rgba(212, 145, 25, 0.5); cursor: pointer; transition: all 0.2s ease; box-sizing: border-box; }\
-        .ac26-open-btn.focus, .ac26-open-btn:hover { transform: scale(1.04); background: linear-gradient(180deg, #ffe07d 0%, #e09c24 100%); box-shadow: 0 0 26px rgba(255, 215, 90, 0.9); }\
+        /* Нижняя панель прогресса и 2 режимов */\
+        .ac4-footer { display: flex; align-items: center; justify-content: space-between; gap: 22px; padding: 10px 22px; border-radius: 18px; background: rgba(10, 22, 44, 0.78); border: 1px solid rgba(185, 220, 255, 0.26); backdrop-filter: blur(10px); margin-left: 254px; }\
+        .ac4-prog-wrap { display: flex; align-items: center; gap: 14px; flex: 1; }\
+        .ac4-prog-col { display: flex; flex-direction: column; gap: 5px; flex: 1; }\
+        .ac4-prog-txt { font-size: 13px; color: #e2e8f0; }\
+        .ac4-prog-txt b { color: #ffd166; }\
+        .ac4-prog-bar { width: 100%; height: 9px; border-radius: 10px; background: rgba(255,255,255,0.12); overflow: hidden; border: 1px solid rgba(255,255,255,0.15); }\
+        .ac4-prog-fill { height: 100%; border-radius: 10px; background: linear-gradient(90deg, #f59e0b, #ffd166); box-shadow: 0 0 12px rgba(255,209,102,0.85); transition: width 0.4s ease; }\
+        .ac4-modes { display: flex; align-items: center; gap: 10px; }\
+        .ac4-mode-pill { padding: 9px 16px; border-radius: 12px; background: rgba(255,255,255,0.07); border: 1.5px solid rgba(255,255,255,0.2); color: #cbd5e1; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.2s ease; }\
+        .ac4-mode-pill.on-test { background: rgba(255, 209, 102, 0.24); border-color: #ffd166; color: #fff; box-shadow: 0 0 14px rgba(255,209,102,0.4); }\
+        .ac4-mode-pill.on-holiday { background: rgba(16, 185, 129, 0.22); border-color: #34d399; color: #fff; box-shadow: 0 0 14px rgba(52,211,153,0.4); }\
+        .ac4-mode-pill.focus, .ac4-mode-pill:hover { transform: scale(1.05); border-color: #ffd166; background: rgba(255,209,102,0.34); color: #fff; }\
         \
-        /* Нижняя панель прогресса и режимов */\
-        .ac26-bottombar { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 10px 22px; border-radius: 18px; background: rgba(11, 23, 46, 0.76); border: 1px solid rgba(185, 220, 255, 0.25); backdrop-filter: blur(10px); margin-left: 247px; margin-right: 352px; }\
-        .ac26-progress-wrap { display: flex; align-items: center; gap: 14px; flex: 1; }\
-        .ac26-progress-info { display: flex; flex-direction: column; gap: 5px; flex: 1; }\
-        .ac26-progress-label { font-size: 13px; color: #e2e8f0; }\
-        .ac26-progress-label b { color: #ffd166; }\
-        .ac26-progress-track { width: 100%; height: 9px; border-radius: 10px; background: rgba(255,255,255,0.12); overflow: hidden; border: 1px solid rgba(255,255,255,0.14); }\
-        .ac26-progress-fill { height: 100%; border-radius: 10px; background: linear-gradient(90deg, #f59e0b, #ffd166); box-shadow: 0 0 12px rgba(255,209,102,0.8); transition: width 0.35s ease; }\
-        .ac26-modes-wrap { display: flex; align-items: center; gap: 10px; }\
-        .ac26-mode-btn { display: flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 12px; background: rgba(255,255,255,0.07); border: 1.5px solid rgba(255,255,255,0.2); color: #cbd5e1; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.2s ease; }\
-        .ac26-mode-btn.is-active-holiday { background: rgba(16, 185, 129, 0.2); border-color: #34d399; color: #ffffff; box-shadow: 0 0 14px rgba(52, 211, 153, 0.35); }\
-        .ac26-mode-btn.is-active-test { background: rgba(255, 209, 102, 0.22); border-color: #ffd166; color: #ffffff; box-shadow: 0 0 14px rgba(255, 209, 102, 0.4); }\
-        .ac26-mode-btn.focus, .ac26-mode-btn:hover { transform: scale(1.05); border-color: #ffd166; background: rgba(255, 209, 102, 0.32); color: #fff; }\
+        /* МНОГОСТУПЕНЧАТАЯ АНИМАЦИЯ РАСПАКОВКИ ПОДАРКА (10 шагов) */\
+        .ac4-unbox-overlay { position: fixed; inset: 0; background: rgba(3, 8, 22, 0.9); backdrop-filter: blur(10px); z-index: 9999; display: flex; align-items: center; justify-content: center; overflow: hidden; }\
+        .ac4-unbox-stage { position: relative; width: 340px; height: 340px; display: flex; align-items: center; justify-content: center; }\
+        .ac4-unbox-aura { position: absolute; width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle, rgba(255,220,110,0.95) 0%, rgba(255,165,30,0.4) 45%, rgba(255,165,30,0) 75%); opacity: 0; transform: scale(0.4); transition: all 0.7s ease; }\
+        .ac4-unbox-aura.active { opacity: 1; transform: scale(2.1); }\
+        .ac4-unbox-box { position: relative; width: 190px; height: 165px; border-radius: 18px; background: linear-gradient(155deg, #e6223a 0%, #9b0b1e 70%, #630410 100%); box-shadow: 0 20px 50px rgba(0,0,0,0.85); transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1); }\
+        .ac4-unbox-box::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 26px; transform: translateX(-50%); background: linear-gradient(90deg, #b57b0c, #ffd56b, #fff0b3, #c78810); }\
+        .ac4-unbox-lid { position: absolute; top: -18px; left: -10px; right: -10px; height: 38px; border-radius: 12px; background: linear-gradient(180deg, #ff2e48, #b00e23); box-shadow: 0 8px 18px rgba(0,0,0,0.6); transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease; z-index: 4; }\
+        .ac4-unbox-lid::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 26px; transform: translateX(-50%); background: linear-gradient(90deg, #b57b0c, #ffd56b, #fff0b3, #c78810); }\
+        .ac4-unbox-bow { position: absolute; top: -44px; left: 50%; transform: translateX(-50%); width: 110px; height: 44px; transition: transform 0.35s ease; z-index: 5; }\
+        @keyframes ac4Wobble { 0%, 100% { transform: scale(1.18) rotate(0deg); } 20% { transform: scale(1.22) rotate(-5deg); } 40% { transform: scale(1.22) rotate(5deg); } 60% { transform: scale(1.24) rotate(-4deg); } 80% { transform: scale(1.24) rotate(4deg); } }\
+        @keyframes ac4BowDance { 0%, 100% { transform: translateX(-50%) scale(1); } 50% { transform: translateX(-50%) scale(1.22) rotate(8deg); } }\
+        .ac4-unbox-box.step-grow { transform: scale(1.18); }\
+        .ac4-unbox-box.step-wobble { animation: ac4Wobble 0.65s ease-in-out; transform: scale(1.22); }\
+        .ac4-unbox-bow.step-dance { animation: ac4BowDance 0.45s ease-in-out infinite; }\
+        .ac4-unbox-lid.step-open { transform: translateY(-135px) rotate(-18deg) scale(1.05); opacity: 0; }\
+        .ac4-spark { position: absolute; width: 10px; height: 10px; border-radius: 50%; pointer-events: none; z-index: 10; transition: transform 0.95s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.95s ease; }\
         \
-        /* Внутренние экраны (Подборки, Избранное, Настройки, О проекте) */\
-        .ac26-subview { padding: 20px 24px; border-radius: 22px; background: rgba(11, 23, 46, 0.78); border: 1px solid rgba(190, 225, 255, 0.28); backdrop-filter: blur(12px); display: flex; flex-direction: column; gap: 16px; overflow-y: auto; max-height: 540px; }\
-        .ac26-subview h2 { margin: 0; font-size: 24px; color: #ffd166; }\
-        .ac26-movies-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }\
-        .ac26-movie-tile { background: rgba(20, 38, 72, 0.85); border: 1.5px solid rgba(255,255,255,0.16); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }\
-        .ac26-movie-tile-top { display: flex; gap: 12px; }\
-        .ac26-movie-tile-poster { width: 84px; height: 124px; border-radius: 10px; background-size: cover; background-position: center; background-color: #0b162c; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.25); }\
-        .ac26-movie-tile-actions { display: flex; gap: 8px; }\
-        .ac26-pill-btn { padding: 8px 12px; border-radius: 10px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.22); color: #fff; font-size: 13px; font-weight: 700; cursor: pointer; text-align: center; flex: 1; }\
-        .ac26-pill-btn.gold { background: linear-gradient(180deg, #f6c453, #c98a1e); border-color: #fff2b2; }\
-        .ac26-pill-btn.focus, .ac26-pill-btn:hover { transform: scale(1.04); border-color: #ffd166; box-shadow: 0 0 14px rgba(255,209,102,0.65); }\
-        .ac26-set-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-radius: 14px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); }\
+        /* КИНЕМАТОГРАФИЧЕСКАЯ СТРАНИЦА ОТКРЫТОГО ФИЛЬМА */\
+        .ac4-reveal-card { position: relative; width: 100%; max-width: 880px; border-radius: 26px; padding: 30px 34px; background: linear-gradient(155deg, rgba(16, 34, 66, 0.96) 0%, rgba(8, 17, 36, 0.98) 100%); border: 2px solid #ffd166; box-shadow: 0 24px 70px rgba(0,0,0,0.9), 0 0 40px rgba(255,209,102,0.28); display: grid; grid-template-columns: 250px 1fr; gap: 30px; align-items: center; opacity: 0; transform: scale(0.9) translateY(18px); transition: all 0.55s cubic-bezier(0.22, 1, 0.36, 1); }\
+        .ac4-reveal-card.visible { opacity: 1; transform: scale(1) translateY(0); }\
+        .ac4-reveal-poster { width: 250px; height: 370px; border-radius: 18px; background-size: cover; background-position: center; background-color: #0b162c; border: 2px solid rgba(255, 225, 140, 0.7); box-shadow: 0 16px 38px rgba(0,0,0,0.85); }\
+        .ac4-reveal-badge { display: inline-block; padding: 5px 14px; border-radius: 20px; background: rgba(255,209,102,0.16); border: 1px solid rgba(255,209,102,0.5); color: #ffd166; font-size: 13px; font-weight: 800; letter-spacing: 1px; margin-bottom: 10px; }\
+        .ac4-reveal-title { font-size: 32px; font-weight: 900; color: #ffffff; line-height: 1.15; margin: 0 0 10px; }\
+        .ac4-reveal-meta { font-size: 15px; color: #ffd166; font-weight: 700; margin-bottom: 14px; }\
+        .ac4-reveal-desc { font-size: 15px; color: #dbeafe; line-height: 1.55; margin-bottom: 24px; }\
+        .ac4-reveal-actions { display: flex; flex-wrap: wrap; gap: 12px; }\
+        .ac4-r-btn { padding: 13px 22px; border-radius: 14px; background: rgba(255,255,255,0.1); border: 1.5px solid rgba(255,255,255,0.25); color: #fff; font-size: 15px; font-weight: 800; cursor: pointer; transition: all 0.2s ease; }\
+        .ac4-r-btn.primary { background: linear-gradient(180deg, #f6c453 0%, #c98a1e 100%); border-color: #fff2b2; text-shadow: 0 1px 3px rgba(60,35,0,0.8); }\
+        .ac4-r-btn.focus, .ac4-r-btn:hover { transform: scale(1.06); border-color: #ffd166; box-shadow: 0 0 22px rgba(255,209,102,0.85); }\
         \
-        /* Модальное окно открытой подборки дня */\
-        .ac26-modal-bg { position: fixed; inset: 0; background: rgba(3, 8, 20, 0.86); backdrop-filter: blur(8px); z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 24px; }\
-        .ac26-modal-box { width: 100%; max-width: 960px; border-radius: 24px; padding: 26px 30px; background: linear-gradient(165deg, #13284c 0%, #09152b 100%); border: 2px solid #ffd166; box-shadow: 0 24px 64px rgba(0,0,0,0.85); color: #fff; }\
+        /* Внутренние разделы: Избранное, Настройки, О проекте */\
+        .ac4-panel { padding: 22px 26px; border-radius: 22px; background: rgba(11, 24, 48, 0.78); border: 1px solid rgba(185, 220, 255, 0.26); backdrop-filter: blur(12px); display: flex; flex-direction: column; gap: 14px; overflow-y: auto; max-height: 560px; }\
+        .ac4-panel h2 { margin: 0 0 6px; font-size: 24px; color: #ffd166; }\
+        .ac4-fav-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }\
+        .ac4-fav-item { display: flex; gap: 12px; padding: 12px; border-radius: 16px; background: rgba(20, 38, 72, 0.85); border: 1px solid rgba(255,255,255,0.16); }\
+        .ac4-fav-thumb { width: 76px; height: 112px; border-radius: 10px; background-size: cover; background-position: center; flex-shrink: 0; }\
+        .ac4-set-line { display: flex; justify-content: space-between; align-items: center; padding: 13px 18px; border-radius: 14px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); }\
         ';
         var st = document.createElement('style');
-        st.id = 'ac26-styles-v3';
+        st.id = 'ac4-styles';
         st.innerHTML = css;
         document.head.appendChild(st);
     }
 
-    // Анимированный снегопад + золотые частицы на Canvas
-    function runSnowAndSparkles(canvas) {
+    // Непрерывный многослойный снегопад (мелкие и крупные снежинки, глубина, настраиваемая интенсивность)
+    function startSnowEngine(canvas) {
         var ctx = canvas.getContext('2d');
         var w = canvas.width = window.innerWidth;
         var h = canvas.height = window.innerHeight;
-        var items = [];
-        for (var i = 0; i < 85; i++) {
-            var isGold = i % 7 === 0;
-            items.push({
+        var maxFlakes = 180;
+        var flakes = [];
+
+        for (var i = 0; i < maxFlakes; i++) {
+            var depth = Math.random(); // 0 = далеко (мелкие, медленные), 1 = близко (крупные, заметные на ТВ)
+            flakes.push({
                 x: Math.random() * w,
                 y: Math.random() * h,
-                r: isGold ? (Math.random() * 2.2 + 1) : (Math.random() * 3 + 1),
-                vy: isGold ? -(Math.random() * 0.45 + 0.15) : (Math.random() * 1.1 + 0.35),
-                vx: (Math.random() - 0.5) * 0.5,
-                gold: isGold,
-                alpha: Math.random() * 0.6 + 0.3
+                r: 1.4 + depth * 3.4,
+                vy: 0.45 + depth * 1.45,
+                vx: (Math.random() - 0.5) * 0.6,
+                alpha: 0.35 + depth * 0.55,
+                phase: Math.random() * Math.PI * 2
             });
         }
-        var raf;
-        function frame() {
+
+        var rafId;
+        function renderLoop() {
             if (!document.body.contains(canvas)) {
-                cancelAnimationFrame(raf);
+                cancelAnimationFrame(rafId);
                 return;
             }
             ctx.clearRect(0, 0, w, h);
-            if (AppState.snow) {
-                for (var i = 0; i < items.length; i++) {
-                    var p = items[i];
+
+            var activeCount = Store.snowLevel === 0 ? 0 : (Store.snowLevel === 1 ? 55 : (Store.snowLevel === 2 ? 115 : 180));
+            if (activeCount > 0) {
+                for (var i = 0; i < activeCount; i++) {
+                    var f = flakes[i];
                     ctx.beginPath();
-                    ctx.fillStyle = p.gold
-                        ? ('rgba(255, 215, 102, ' + p.alpha + ')')
-                        : ('rgba(255, 255, 255, ' + p.alpha + ')');
-                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    ctx.fillStyle = 'rgba(255, 255, 255, ' + f.alpha + ')';
+                    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
                     ctx.fill();
-                    p.y += p.vy;
-                    p.x += p.vx + Math.sin(p.y * 0.012) * 0.3;
-                    if (!p.gold && p.y > h) { p.y = -6; p.x = Math.random() * w; }
-                    if (p.gold && p.y < 0) { p.y = h + 6; p.x = Math.random() * w; }
+
+                    f.phase += 0.015;
+                    f.y += f.vy * (Store.snowLevel === 3 ? 1.3 : 1);
+                    f.x += f.vx + Math.sin(f.phase) * 0.45;
+
+                    if (f.y > h + 8) {
+                        f.y = -8;
+                        f.x = Math.random() * w;
+                    }
+                    if (f.x > w + 8) f.x = -8;
+                    if (f.x < -8) f.x = w + 8;
                 }
             }
-            raf = requestAnimationFrame(frame);
+            rafId = requestAnimationFrame(renderLoop);
         }
-        frame();
+        renderLoop();
     }
 
-    // Расчёт таймера до следующего дня (ЧЧ:ММ:СС) и красивой даты
-    function getTimerStrings() {
+    // Таймер обратного отсчёта и сегодняшняя дата
+    function getClockInfo() {
         var now = new Date();
-        var tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0);
-        var diff = Math.max(0, tomorrow - now);
+        var nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0);
+        var diff = Math.max(0, nextMidnight - now);
         var hh = Math.floor(diff / 3600000);
         var mm = Math.floor((diff % 3600000) / 60000);
         var ss = Math.floor((diff % 60000) / 1000);
         var pad = function (n) { return n < 10 ? '0' + n : '' + n; };
         var months = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
         return {
-            countdown: pad(hh) + ':' + pad(mm) + ':' + pad(ss),
-            todayText: now.getDate() + ' ' + months[now.getMonth()]
+            timer: pad(hh) + ':' + pad(mm) + ':' + pad(ss),
+            date: now.getDate() + ' ' + months[now.getMonth()]
         };
     }
 
     // Главный компонент Lampa
-    function AdventWinterComponent() {
+    function Advent31Component() {
         var scroll = new Lampa.Scroll({ mask: false, over: false });
-        var root = $('<div class="ac26-root"></div>');
+        var app = $('<div class="ac4-app"></div>');
         var canvas = document.createElement('canvas');
-        canvas.className = 'ac26-snow-canvas';
-        var timerLoop = null;
-        var currentFocusZone = 'grid'; // sidebar | grid | right | bottom | subview
-        var sidebarIdx = 0;
-        var bottomIdx = 1;
-        var subviewIdx = 0;
+        canvas.className = 'ac4-snow-canvas';
+        var clockTimer = null;
 
-        var tmdbPosterBase = (Lampa.TMDB && Lampa.TMDB.image) ? Lampa.TMDB.image('t/p/w342') : 'https://image.tmdb.org/t/p/w342';
+        var zone = 'grid'; // menu | grid | footer | panel
+        var menuIdx = 0;
+        var footerIdx = 1;
+        var panelIdx = 0;
 
-        function getDayObj(dayNum) {
-            for (var i = 0; i < DAYS_DATA.length; i++) {
-                if (DAYS_DATA[i].day === dayNum) return DAYS_DATA[i];
+        var posterBase = (Lampa.TMDB && Lampa.TMDB.image) ? Lampa.TMDB.image('t/p/w500') : 'https://image.tmdb.org/t/p/w500';
+
+        function getDayItem(day) {
+            for (var i = 0; i < CALENDAR_31.length; i++) {
+                if (CALENDAR_31[i].day === day) return CALENDAR_31[i];
             }
-            return DAYS_DATA[0];
+            return CALENDAR_31[0];
         }
 
         // Открытие штатной карточки фильма/сериала в Lampa
-        function launchLampaCard(movie) {
+        function openLampaFullCard(movie) {
             var isTv = movie.type === 'tv';
-            var fallbackCard = {
+            var fallback = {
                 id: movie.tmdb_id,
                 title: isTv ? undefined : movie.title,
                 name: isTv ? movie.title : undefined,
@@ -788,7 +588,7 @@
                 source: 'tmdb'
             };
 
-            function openFull(cardObj) {
+            function pushCard(cardObj) {
                 Lampa.Activity.push({
                     url: '',
                     component: 'full',
@@ -803,605 +603,513 @@
                 Lampa.Api.sources.tmdb.get((isTv ? 'tv/' : 'movie/') + movie.tmdb_id, {}, function (res) {
                     if (res && res.id) {
                         res.source = 'tmdb';
-                        openFull(res);
+                        pushCard(res);
                     } else {
-                        openFull(fallbackCard);
+                        pushCard(fallback);
                     }
                 }, function () {
-                    openFull(fallbackCard);
+                    pushCard(fallback);
                 });
             } else {
-                openFull(fallbackCard);
+                pushCard(fallback);
             }
         }
 
-        // Модальное окно подборки фильмов выбранного дня
-        function openDayCollectionModal(dayObj) {
-            var overlay = $('<div class="ac26-modal-bg"></div>');
-            var box = $('<div class="ac26-modal-box"></div>');
+        // Кинематографическая страница открытого фильма (после распаковки или при повторном просмотре)
+        function showMovieRevealScreen(item, overlay) {
+            SoundStudio.playMovieReveal();
+            var isFav = Store.isFav(item.day);
 
-            var cardsHtml = '';
-            dayObj.movies.forEach(function (m, idx) {
-                var isFav = AppState.isFavorite(m.tmdb_id);
-                cardsHtml += '\
-                <div class="ac26-movie-tile">\
-                    <div class="ac26-movie-tile-top">\
-                        <div class="ac26-movie-tile-poster" style="background-image:url(\'' + tmdbPosterBase + m.poster + '\')"></div>\
-                        <div>\
-                            <div style="font-size:16px;font-weight:800;color:#fff;margin-bottom:4px;">' + m.title + '</div>\
-                            <div style="font-size:12px;color:#ffd166;margin-bottom:6px;">★ ' + m.rating + ' • ' + m.year + ' • ' + (m.type === 'tv' ? 'Сериал' : 'Фильм') + '</div>\
-                            <div style="font-size:12px;color:#cbd5e1;line-height:1.35;">' + m.desc + '</div>\
-                        </div>\
+            var card = $('<div class="ac4-reveal-card">\
+                <div class="ac4-reveal-poster" style="background-image:url(\'' + posterBase + item.poster + '\')"></div>\
+                <div>\
+                    <div class="ac4-reveal-badge">🎁 ПОДАРОК №' + item.day + ' • ' + item.day + ' ДЕКАБРЯ</div>\
+                    <h2 class="ac4-reveal-title">' + item.title + '</h2>\
+                    <div class="ac4-reveal-meta">★ ' + item.rating + ' • ' + item.year + ' • ' + item.genre + '</div>\
+                    <div class="ac4-reveal-desc">' + item.desc + '</div>\
+                    <div class="ac4-reveal-actions">\
+                        <div class="ac4-r-btn primary selector r-watch">▶ Смотреть</div>\
+                        <div class="ac4-r-btn selector r-fav">' + (isFav ? '❤️ В избранном' : '🤍 В избранное') + '</div>\
+                        <div class="ac4-r-btn selector r-back">← К календарю</div>\
                     </div>\
-                    <div class="ac26-movie-tile-actions">\
-                        <div class="ac26-pill-btn gold selector modal-watch" data-idx="' + idx + '">▶ Смотреть</div>\
-                        <div class="ac26-pill-btn selector modal-fav" data-idx="' + idx + '">' + (isFav ? '❤️ В избранном' : '🤍 В избранное') + '</div>\
-                    </div>\
-                </div>';
-            });
-
-            box.html('\
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">\
-                    <div>\
-                        <div style="font-size:13px;color:#ffd166;font-weight:800;letter-spacing:1px;">🎁 ДЕНЬ ' + dayObj.day + ' • ПОДАРОК ОТКРЫТ</div>\
-                        <h2 style="margin:4px 0 0;font-size:24px;color:#fff;">' + dayObj.theme + '</h2>\
-                    </div>\
-                    <div class="ac26-pill-btn selector modal-close" style="flex:0 0 auto;padding:10px 18px;">✕ Закрыть</div>\
                 </div>\
-                <div class="ac26-movies-row">' + cardsHtml + '</div>\
-            ');
+            </div>');
 
-            overlay.append(box);
-            $('body').append(overlay);
+            overlay.empty().append(card);
+            setTimeout(function () {
+                card.addClass('visible');
+            }, 30);
 
-            var selectors = box.find('.selector');
-            var mFocus = 0;
+            var btns = card.find('.selector');
+            var rFocus = 0;
 
-            function setMFocus(i) {
-                mFocus = (i + selectors.length) % selectors.length;
-                Lampa.Controller.collectionFocus(selectors[mFocus], box);
+            function focusR(i) {
+                rFocus = (i + btns.length) % btns.length;
+                Lampa.Controller.collectionFocus(btns[rFocus], card);
             }
 
-            function closeM() {
+            function closeReveal() {
                 overlay.remove();
+                render();
                 bindController();
             }
 
-            box.find('.modal-watch').on('hover:enter click', function () {
-                var idx = parseInt($(this).data('idx'), 10);
-                SoundFX.click();
+            card.find('.r-watch').on('hover:enter click', function () {
+                SoundStudio.playSelect();
                 overlay.remove();
-                launchLampaCard(dayObj.movies[idx]);
+                openLampaFullCard(item);
             });
 
-            box.find('.modal-fav').on('hover:enter click', function () {
-                var idx = parseInt($(this).data('idx'), 10);
-                var added = AppState.toggleFavorite(dayObj.movies[idx]);
-                SoundFX.click();
+            card.find('.r-fav').on('hover:enter click', function () {
+                var added = Store.toggleFav(item);
+                SoundStudio.playSelect();
                 $(this).text(added ? '❤️ В избранном' : '🤍 В избранное');
                 Lampa.Noty.show(added ? 'Добавлено в Избранное' : 'Удалено из Избранного');
             });
 
-            box.find('.modal-close').on('hover:enter click', function () {
-                SoundFX.click();
-                closeM();
+            card.find('.r-back').on('hover:enter click', function () {
+                SoundStudio.playSelect();
+                closeReveal();
             });
 
-            Lampa.Controller.add('ac26_modal', {
+            Lampa.Controller.add('ac4_reveal', {
                 toggle: function () {
-                    Lampa.Controller.collectionSet(box);
-                    setMFocus(0);
+                    Lampa.Controller.collectionSet(card);
+                    focusR(0);
                 },
-                left: function () { setMFocus(mFocus - 1); },
-                right: function () { setMFocus(mFocus + 1); },
-                up: function () { setMFocus(mFocus - 2); },
-                down: function () { setMFocus(mFocus + 2); },
-                back: function () { closeM(); }
+                left: function () { focusR(rFocus - 1); },
+                right: function () { focusR(rFocus + 1); },
+                up: function () { focusR(rFocus - 1); },
+                down: function () { focusR(rFocus + 1); },
+                back: function () { closeReveal(); }
             });
-            Lampa.Controller.toggle('ac26_modal');
+            Lampa.Controller.toggle('ac4_reveal');
         }
 
-        // Обновление правой панели выбранного дня без перерисовки всего экрана
-        function updateRightPanel() {
-            var dayObj = getDayObj(AppState.selectedDay);
-            var unlocked = AppState.isUnlocked(dayObj.day);
-            var panel = root.find('.ac26-right-panel');
-            if (!panel.length) return;
-
-            var fanHtml = '';
-            dayObj.movies.forEach(function (m, i) {
-                fanHtml += '<div class="ac26-fan-card pos-' + i + '" style="background-image:url(\'' + tmdbPosterBase + m.poster + '\')">' +
-                    '<div class="ac26-fan-caption">' + m.title + '</div>' +
-                '</div>';
-            });
-
-            panel.html('\
-                <div>\
-                    <div class="ac26-day-heading">День ' + dayObj.day + '</div>\
-                    <div class="ac26-posters-fan">' + fanHtml + '</div>\
-                    <div class="ac26-theme-row">\
-                        <div class="ac26-theme-icon">\
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 12 20 22 4 22 4 12"></polyline><rect x="2" y="7" width="20" height="5"></rect><line x1="12" y1="22" x2="12" y2="7"></line><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"></path><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"></path></svg>\
-                        </div>\
-                        <div class="ac26-theme-title">' + dayObj.theme + '</div>\
-                    </div>\
-                    <div class="ac26-theme-desc">' + dayObj.desc + '</div>\
+        // Полная 10-шаговая анимация открытия подарка
+        function playGiftUnboxingAnimation(item) {
+            var overlay = $('<div class="ac4-unbox-overlay"></div>');
+            var stage = $('<div class="ac4-unbox-stage">\
+                <div class="ac4-unbox-aura"></div>\
+                <div class="ac4-unbox-box">\
+                    <div class="ac4-unbox-lid"></div>\
+                    <div class="ac4-unbox-bow">' + renderGiftBowSVG().replace('ac4-gift-bow', '') + '</div>\
                 </div>\
-                <div class="ac26-open-btn selector">' + (unlocked ? '▶ Открыть подборку' : '🔒 Откроется ' + dayObj.day + ' декабря') + '</div>\
-            ');
+            </div>');
 
-            panel.find('.ac26-open-btn').on('hover:enter click', function () {
-                handleGiftActivate(dayObj.day);
-            });
+            overlay.append(stage);
+            $('body').append(overlay);
+
+            var aura = stage.find('.ac4-unbox-aura');
+            var box = stage.find('.ac4-unbox-box');
+            var lid = stage.find('.ac4-unbox-lid');
+            var bow = stage.find('.ac4-unbox-bow');
+
+            // Шаг 1-2: Плавно увеличивается + золотое свечение
+            setTimeout(function () {
+                box.addClass('step-grow');
+                aura.addClass('active');
+            }, 60);
+
+            // Шаг 3-4: Коробка покачивается + бант начинает двигаться
+            setTimeout(function () {
+                box.addClass('step-wobble');
+                bow.addClass('step-dance');
+            }, 420);
+
+            // Шаг 5-8: Крышка открывается + яркое тёплое свечение + золотые частицы и снежинки + звук распаковки
+            setTimeout(function () {
+                SoundStudio.playUnbox();
+                lid.addClass('step-open');
+
+                for (var i = 0; i < 42; i++) {
+                    var spark = $('<div class="ac4-spark"></div>');
+                    var isSnow = i % 3 === 0;
+                    spark.css({
+                        background: isSnow ? '#ffffff' : '#ffd166',
+                        boxShadow: isSnow ? '0 0 8px #fff' : '0 0 12px #ffae00',
+                        width: (isSnow ? 6 : 8) + 'px',
+                        height: (isSnow ? 6 : 8) + 'px'
+                    });
+                    stage.append(spark);
+
+                    (function (el) {
+                        var angle = Math.random() * Math.PI * 2;
+                        var dist = 120 + Math.random() * 240;
+                        var tx = Math.cos(angle) * dist;
+                        var ty = Math.sin(angle) * dist - 60;
+                        setTimeout(function () {
+                            el.css({
+                                transform: 'translate(' + tx + 'px, ' + ty + 'px) scale(0.2)',
+                                opacity: 0
+                            });
+                        }, 20);
+                    })(spark);
+                }
+            }, 1050);
+
+            // Шаг 9-10: Плавно появляется постер, название и описание фильма
+            setTimeout(function () {
+                Store.setOpened(item.day);
+                showMovieRevealScreen(item, overlay);
+            }, 1950);
         }
 
-        function handleGiftActivate(dayNum) {
-            var dayObj = getDayObj(dayNum);
-            if (!AppState.isUnlocked(dayNum)) {
-                SoundFX.locked();
-                Lampa.Noty.show('Подарок №' + dayNum + ' откроется ' + dayNum + ' декабря! Нажмите «Тестовый режим» внизу, чтобы открыть сейчас.');
+        // Обработка нажатия на подарок
+        function onGiftPress(dayNum) {
+            var item = getDayItem(dayNum);
+            if (!Store.isAvailable(dayNum)) {
+                SoundStudio.playLocked();
+                Lampa.Noty.show('Подарок №' + dayNum + ' откроется ' + dayNum + ' декабря! Включите «Тестовый режим» внизу для предпросмотра.');
                 return;
             }
-            if (!AppState.isOpened(dayNum)) {
-                AppState.markOpened(dayNum);
-                SoundFX.openGift();
-                render();
-                bindController();
+            // В тестовом режиме можно повторять анимацию; в праздничном — анимация при первом открытии, повторно открывается сразу
+            if (!Store.isOpened(dayNum) || Store.testMode) {
+                playGiftUnboxingAnimation(item);
             } else {
-                SoundFX.click();
+                SoundStudio.playSelect();
+                var overlay = $('<div class="ac4-unbox-overlay"></div>');
+                $('body').append(overlay);
+                showMovieRevealScreen(item, overlay);
             }
-            openDayCollectionModal(dayObj);
         }
 
-        // Отрисовка центральной области в зависимости от пункта левого меню
-        function buildCenterContent() {
-            if (AppState.activeNav === 'calendar') {
-                var grid = $('<div class="ac26-gifts-grid"></div>');
-                DAYS_DATA.forEach(function (d) {
-                    var unlocked = AppState.isUnlocked(d.day);
-                    var opened = AppState.isOpened(d.day);
-                    var selected = AppState.selectedDay === d.day;
+        // Отрисовка центрального контента (Календарь 31 день / Избранное / Настройки / О проекте)
+        function buildMainWorkspace() {
+            if (Store.section === 'calendar') {
+                var wrap = $('<div class="ac4-calendar-area"></div>');
+                var grid = $('<div class="ac4-grid-31"></div>');
 
-                    var gift = $('<div class="ac26-gift selector ' +
-                        (opened ? 'is-opened ' : '') +
-                        (!unlocked ? 'is-locked ' : '') +
-                        (selected ? 'is-selected' : '') + '" data-day="' + d.day + '"></div>');
+                CALENDAR_31.forEach(function (item) {
+                    var avail = Store.isAvailable(item.day);
+                    var opened = Store.isOpened(item.day);
 
-                    var lockHtml = !unlocked
-                        ? '<svg class="ac26-gift-lock" viewBox="0 0 24 24" fill="currentColor"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>'
-                        : '';
-                    var checkHtml = opened ? '<div class="ac26-gift-check">✓</div>' : '';
+                    var stateClass = opened ? 'st-opened' : (avail ? 'st-avail' : 'st-locked');
+                    var statusText = opened ? 'Открыт' : (avail ? 'Доступен' : '🔒 ' + item.day + ' дек');
+                    var checkBadge = opened ? '<div class="ac4-box-check">✓</div>' : '';
 
-                    gift.html('\
-                        <div class="ac26-gift-snow"></div>\
-                        <div class="ac26-gift-lid"></div>\
-                        <div class="ac26-gift-ribbon-v"></div>\
-                        ' + getGiftBowSVG() + '\
-                        <div class="ac26-gift-num">' + d.day + '</div>\
-                        ' + lockHtml + checkHtml + '\
-                    ');
-
-                    gift.on('hover:focus mouseenter', function () {
-                        if (AppState.selectedDay !== d.day) {
-                            AppState.selectedDay = d.day;
-                            AppState.save();
-                            grid.find('.ac26-gift').removeClass('is-selected');
-                            gift.addClass('is-selected');
-                            updateRightPanel();
-                        }
-                    });
-
-                    gift.on('hover:enter click', function () {
-                        AppState.selectedDay = d.day;
-                        handleGiftActivate(d.day);
-                    });
-
-                    grid.append(gift);
-                });
-                return grid;
-            }
-
-            // Вкладка «Подборки»
-            if (AppState.activeNav === 'collections') {
-                var view = $('<div class="ac26-subview"></div>');
-                view.append('\
-                    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">\
-                        <h2>🎬 Тематические подборки 2026</h2>\
-                        <div style="display:flex;gap:8px;">\
-                            <div class="ac26-pill-btn sub-sel cat-btn ' + (AppState.collectionFilter === 'all' ? 'gold' : '') + '" data-cat="all">Все</div>\
-                            <div class="ac26-pill-btn sub-sel cat-btn ' + (AppState.collectionFilter === 'movie' ? 'gold' : '') + '" data-cat="movie">Фильмы</div>\
-                            <div class="ac26-pill-btn sub-sel cat-btn ' + (AppState.collectionFilter === 'cartoon' ? 'gold' : '') + '" data-cat="cartoon">Мультфильмы</div>\
-                            <div class="ac26-pill-btn sub-sel cat-btn ' + (AppState.collectionFilter === 'tv' ? 'gold' : '') + '" data-cat="tv">Сериалы</div>\
-                            <div class="ac26-pill-btn gold sub-sel ai-pick-btn">🤖 AI Подбор</div>\
-                        </div>\
-                    </div>\
-                ');
-
-                var list = $('<div class="ac26-movies-row"></div>');
-                DAYS_DATA.filter(function (d) {
-                    return AppState.collectionFilter === 'all' || d.category === AppState.collectionFilter;
-                }).forEach(function (d) {
-                    var card = $('<div class="ac26-movie-tile">\
-                        <div>\
-                            <div style="font-size:12px;color:#ffd166;font-weight:800;">ДЕНЬ ' + d.day + '</div>\
-                            <div style="font-size:16px;font-weight:800;margin:4px 0;">' + d.theme + '</div>\
-                            <div style="font-size:12px;color:#cbd5e1;">' + d.desc + '</div>\
-                        </div>\
-                        <div class="ac26-pill-btn gold sub-sel open-col-btn" data-day="' + d.day + '">▶ Открыть (3 фильма)</div>\
+                    var box = $('<div class="ac4-box selector ' + stateClass + '" data-day="' + item.day + '">\
+                        <div class="ac4-box-snow"></div>\
+                        <div class="ac4-box-lid"></div>\
+                        <div class="ac4-box-ribbon"></div>\
+                        ' + renderGiftBowSVG() + '\
+                        <div class="ac4-box-day">' + item.day + '</div>\
+                        <div class="ac4-box-status">' + statusText + '</div>\
+                        ' + checkBadge + '\
                     </div>');
-                    list.append(card);
-                });
-                view.append(list);
 
-                view.find('.cat-btn').on('hover:enter click', function () {
-                    AppState.collectionFilter = $(this).data('cat');
-                    SoundFX.click();
-                    subviewIdx = 0;
-                    render();
-                    bindController();
-                });
+                    box.on('hover:focus', function () {
+                        Store.selectedDay = item.day;
+                        SoundStudio.playSelect();
+                    });
 
-                view.find('.ai-pick-btn').on('hover:enter click', function () {
-                    var rand = DAYS_DATA[Math.floor(Math.random() * DAYS_DATA.length)];
-                    AppState.selectedDay = rand.day;
-                    AppState.markOpened(rand.day);
-                    SoundFX.openGift();
-                    openDayCollectionModal(rand);
+                    box.on('hover:enter click', function () {
+                        Store.selectedDay = item.day;
+                        onGiftPress(item.day);
+                    });
+
+                    grid.append(box);
                 });
 
-                view.find('.open-col-btn').on('hover:enter click', function () {
-                    var dayN = parseInt($(this).data('day'), 10);
-                    openDayCollectionModal(getDayObj(dayN));
-                });
-
-                return view;
+                wrap.append(grid);
+                return wrap;
             }
 
-            // Вкладка «Избранное»
-            if (AppState.activeNav === 'favorites') {
-                var favView = $('<div class="ac26-subview"><h2>❤️ Избранные фильмы и сериалы (' + AppState.favorites.length + ')</h2></div>');
-                if (!AppState.favorites.length) {
-                    favView.append('<div style="color:#cbd5e1;font-size:15px;">Вы ещё не добавили фильмы в избранное. Откройте любой подарок в календаре и нажмите «В избранное».</div>');
+            if (Store.section === 'favorites') {
+                var favPanel = $('<div class="ac4-panel"><h2>❤️ Избранное (' + Store.favorites.length + ')</h2></div>');
+                if (!Store.favorites.length) {
+                    favPanel.append('<div style="font-size:15px;color:#cbd5e1;">Список избранного пока пуст. Откройте любой подарок в календаре и нажмите «В избранное».</div>');
                 } else {
-                    var favGrid = $('<div class="ac26-movies-row"></div>');
-                    AppState.favorites.forEach(function (m, idx) {
-                        var tile = $('<div class="ac26-movie-tile">\
-                            <div class="ac26-movie-tile-top">\
-                                <div class="ac26-movie-tile-poster" style="background-image:url(\'' + tmdbPosterBase + m.poster + '\')"></div>\
+                    var fGrid = $('<div class="ac4-fav-grid"></div>');
+                    Store.favorites.forEach(function (m) {
+                        var card = $('<div class="ac4-fav-item">\
+                            <div class="ac4-fav-thumb" style="background-image:url(\'' + posterBase + m.poster + '\')"></div>\
+                            <div style="display:flex;flex-direction:column;justify-content:space-between;flex:1;">\
                                 <div>\
-                                    <div style="font-size:15px;font-weight:800;">' + m.title + '</div>\
-                                    <div style="font-size:12px;color:#ffd166;margin:4px 0;">★ ' + m.rating + ' • ' + m.year + '</div>\
-                                    <div style="font-size:12px;color:#cbd5e1;">' + m.desc + '</div>\
+                                    <div style="font-size:11px;color:#ffd166;font-weight:800;">День ' + m.day + ' • ★ ' + m.rating + '</div>\
+                                    <div style="font-size:15px;font-weight:800;margin:2px 0;">' + m.title + '</div>\
+                                    <div style="font-size:12px;color:#cbd5e1;">' + m.year + ' • ' + m.genre + '</div>\
+                                </div>\
+                                <div style="display:flex;gap:8px;margin-top:8px;">\
+                                    <div class="ac4-r-btn primary p-sel f-play" data-day="' + m.day + '" style="padding:7px 12px;font-size:12px;">▶ Смотреть</div>\
+                                    <div class="ac4-r-btn p-sel f-rem" data-day="' + m.day + '" style="padding:7px 12px;font-size:12px;">Удалить</div>\
                                 </div>\
                             </div>\
-                            <div class="ac26-movie-tile-actions">\
-                                <div class="ac26-pill-btn gold sub-sel fav-watch" data-idx="' + idx + '">▶ Смотреть</div>\
-                                <div class="ac26-pill-btn sub-sel fav-del" data-idx="' + idx + '">Удалить</div>\
-                            </div>\
                         </div>');
-                        favGrid.append(tile);
+                        fGrid.append(card);
                     });
-                    favView.append(favGrid);
-                    favView.find('.fav-watch').on('hover:enter click', function () {
-                        launchLampaCard(AppState.favorites[parseInt($(this).data('idx'), 10)]);
+                    favPanel.append(fGrid);
+
+                    favPanel.find('.f-play').on('hover:enter click', function () {
+                        var d = parseInt($(this).data('day'), 10);
+                        openLampaFullCard(getDayItem(d));
                     });
-                    favView.find('.fav-del').on('hover:enter click', function () {
-                        AppState.toggleFavorite(AppState.favorites[parseInt($(this).data('idx'), 10)]);
-                        SoundFX.click();
+                    favPanel.find('.f-rem').on('hover:enter click', function () {
+                        var d = parseInt($(this).data('day'), 10);
+                        Store.toggleFav(getDayItem(d));
+                        SoundStudio.playSelect();
                         render();
                         bindController();
                     });
                 }
-                return favView;
+                return favPanel;
             }
 
-            // Вкладка «Настройки»
-            if (AppState.activeNav === 'settings') {
-                var setView = $('<div class="ac26-subview">\
+            if (Store.section === 'settings') {
+                var snowLabels = ['Выключен', 'Лёгкий снежок', 'Средний снегопад', 'Новогодняя метель'];
+                var setPanel = $('<div class="ac4-panel">\
                     <h2>⚙️ Настройки ADVENT CINEMA AI 2026</h2>\
-                    <div class="ac26-set-row"><span>Режим календаря</span><div class="ac26-pill-btn gold sub-sel s-mode" style="flex:0 0 240px;">' + (AppState.testMode ? '🧪 Тестовый режим' : '✅ Праздничный режим') + '</div></div>\
-                    <div class="ac26-set-row"><span>Снегопад и золотые частицы</span><div class="ac26-pill-btn sub-sel s-snow" style="flex:0 0 240px;">' + (AppState.snow ? '❄️ Включено' : 'Выключено') + '</div></div>\
-                    <div class="ac26-set-row"><span>Новогодняя фоновая мелодия</span><div class="ac26-pill-btn sub-sel s-music" style="flex:0 0 240px;">' + (AppState.music ? '🎵 Включена' : 'Выключена') + '</div></div>\
-                    <div class="ac26-set-row"><span>Звуковые эффекты</span><div class="ac26-pill-btn sub-sel s-sound" style="flex:0 0 240px;">' + (AppState.sound ? '🔊 Включены' : 'Выключены') + '</div></div>\
-                    <div class="ac26-set-row"><span>Управление прогрессом подарков</span><div style="display:flex;gap:10px;"><div class="ac26-pill-btn gold sub-sel s-all">🎁 Открыть все 24</div><div class="ac26-pill-btn sub-sel s-reset">🔄 Сбросить</div></div></div>\
+                    <div class="ac4-set-line"><span>Режим календаря</span><div class="ac4-r-btn primary p-sel st-mode">' + (Store.testMode ? '🧪 Тестовый режим (все 31)' : '🎄 Праздничный режим (по датам)') + '</div></div>\
+                    <div class="ac4-set-line"><span>Интенсивность снегопада</span><div class="ac4-r-btn p-sel st-snow">❄️ ' + snowLabels[Store.snowLevel] + '</div></div>\
+                    <div class="ac4-set-line"><span>Фоновая рождественская музыка (12%)</span><div class="ac4-r-btn p-sel st-music">' + (Store.music ? '🎵 Включена' : '🔇 Выключена') + '</div></div>\
+                    <div class="ac4-set-line"><span>Звуковые эффекты подарков</span><div class="ac4-r-btn p-sel st-sound">' + (Store.sound ? '🔔 Включены' : '🔕 Выключены') + '</div></div>\
+                    <div class="ac4-set-line"><span>Прогресс открытия календаря</span><div class="ac4-r-btn p-sel st-reset">🔄 Сбросить открытые подарки</div></div>\
                 </div>');
 
-                setView.find('.s-mode').on('hover:enter click', function () {
-                    AppState.testMode = !AppState.testMode; AppState.save(); SoundFX.click(); render(); bindController();
+                setPanel.find('.st-mode').on('hover:enter click', function () {
+                    Store.testMode = !Store.testMode; Store.save(); SoundStudio.playSelect(); render(); bindController();
                 });
-                setView.find('.s-snow').on('hover:enter click', function () {
-                    AppState.snow = !AppState.snow; AppState.save(); SoundFX.click(); render(); bindController();
+                setPanel.find('.st-snow').on('hover:enter click', function () {
+                    Store.snowLevel = (Store.snowLevel + 1) % 4; Store.save(); SoundStudio.playSelect(); render(); bindController();
                 });
-                setView.find('.s-music').on('hover:enter click', function () {
-                    AppState.music = !AppState.music; AppState.save();
-                    if (AppState.music) SoundFX.startMusic(); else SoundFX.stopMusic();
+                setPanel.find('.st-music').on('hover:enter click', function () {
+                    Store.music = !Store.music; Store.save();
+                    if (Store.music) SoundStudio.startMusic(); else SoundStudio.stopMusic();
                     render(); bindController();
                 });
-                setView.find('.s-sound').on('hover:enter click', function () {
-                    AppState.sound = !AppState.sound; AppState.save(); if (AppState.sound) SoundFX.click(); render(); bindController();
+                setPanel.find('.st-sound').on('hover:enter click', function () {
+                    Store.sound = !Store.sound; Store.save(); if (Store.sound) SoundStudio.playSelect(); render(); bindController();
                 });
-                setView.find('.s-all').on('hover:enter click', function () {
-                    AppState.opened = [];
-                    for (var i = 1; i <= 24; i++) AppState.opened.push(i);
-                    AppState.save(); SoundFX.openGift(); render(); bindController();
+                setPanel.find('.st-reset').on('hover:enter click', function () {
+                    Store.opened = []; Store.save(); SoundStudio.playSelect();
+                    Lampa.Noty.show('Прогресс календаря сброшен');
+                    render(); bindController();
                 });
-                setView.find('.s-reset').on('hover:enter click', function () {
-                    AppState.opened = []; AppState.save(); SoundFX.click(); render(); bindController();
-                });
-                return setView;
+                return setPanel;
             }
 
-            // Вкладка «О проекте»
-            return $('<div class="ac26-subview">\
+            return $('<div class="ac4-panel">\
                 <h2>ℹ️ О проекте ADVENT CINEMA AI 2026</h2>\
-                <p style="font-size:15px;color:#e2e8f0;line-height:1.6;"><b>ADVENT CINEMA AI 2026</b> — интерактивный новогодний кино-календарь для медиацентра <b>Lampa</b> от студии <b>ANDRPROD</b>.</p>\
-                <p style="font-size:14px;color:#cbd5e1;line-height:1.6;">Каждый из 24 дней декабря открывает тематическую подборку лучших новогодних фильмов, мультфильмов и сериалов с мгновенным запуском штатных карточек Lampa.</p>\
-                <div style="font-size:13px;color:#ffd166;">Версия: 3.0.0 Winter Wonderland • Разработка: ANDRPROD</div>\
+                <p style="font-size:15px;color:#e2e8f0;line-height:1.6;"><b>ADVENT CINEMA AI 2026</b> — праздничный новогодний кино-календарь на 31 день декабря для медиацентра <b>Lampa</b> от студии <b>ANDRPROD</b>.</p>\
+                <p style="font-size:14px;color:#cbd5e1;line-height:1.6;">Каждый день с 1 по 31 декабря скрывает один тщательно подобранный новогодний фильм, мультфильм, сказку или праздничный спецвыпуск с красивой анимацией распаковки и мгновенным переходом к просмотру в Lampa.</p>\
+                <div style="font-size:13px;color:#ffd166;font-weight:700;">Версия 4.0.0 • 31 Day Edition • Разработка: ANDRPROD</div>\
             </div>');
         }
 
-        // Полная сборка интерфейса
+        // Полная отрисовка экрана
         function render() {
-            root.empty();
-            root.append(getWinterBackdropSVG());
-            root.append(canvas);
+            app.empty();
+            app.append(renderWinterSceneSVG());
+            app.append(canvas);
 
-            // Верхняя гирлянда
-            var garland = $('<div class="ac26-garland"></div>');
-            for (var b = 0; b < 26; b++) garland.append('<div class="ac26-bulb"></div>');
-            root.append(garland);
+            var garland = $('<div class="ac4-garland"></div>');
+            for (var g = 0; g < 28; g++) garland.append('<div class="ac4-bulb"></div>');
+            app.append(garland);
 
-            var tStr = getTimerStrings();
-            var openedCount = AppState.opened.length;
-            var pct = Math.round((openedCount / 24) * 100);
+            var clock = getClockInfo();
+            var openedCount = Store.opened.length;
+            var pct = Math.round((openedCount / 31) * 100);
 
-            var stage = $('<div class="ac26-stage"></div>');
+            var layout = $('<div class="ac4-layout"></div>');
 
             // Верхняя шапка
-            var topbar = $('<div class="ac26-topbar">\
-                <div class="ac26-corner-logo">\
+            var header = $('<div class="ac4-header">\
+                <div class="ac4-left-emblem">\
                     <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/><line x1="19.07" y1="4.93" x2="4.93" y2="19.07"/><polyline points="9 4 12 7 15 4"/><polyline points="9 20 12 17 15 20"/><polyline points="4 9 7 12 4 15"/><polyline points="20 9 17 12 20 15"/></svg>\
-                    <span>ADVENT<br>CINEMA</span>\
+                    <div>ADVENT<br>CINEMA 2026</div>\
                 </div>\
-                <div class="ac26-hero">\
-                    <div class="ac26-andrprod-wrap">\
-                        <div class="ac26-andrprod-text">ANDRPROD</div>\
-                        <div class="ac26-andrprod-snow"></div>\
-                        ' + getSantaHatSVG() + '\
-                    </div>\
-                    <div class="ac26-gold-title">🌿 ADVENT CINEMA AI 2026 🌿</div>\
-                    <div class="ac26-ribbon">Адвент-календарь с фильмами, мультфильмами и сериалами</div>\
+                <div class="ac4-center-brand">\
+                    ' + renderAndrprodBrandSVG() + '\
+                    <div class="ac4-subtitle-gold">ADVENT CINEMA AI 2026 • 31 ДЕНЬ ЧУДЕС</div>\
                 </div>\
-                <div class="ac26-timer-card">\
-                    <div class="ac26-timer-col">\
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffd166" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>\
+                <div class="ac4-timer-box">\
+                    <div class="ac4-timer-col">\
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffd166" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>\
                         <div>\
-                            <div class="ac26-timer-lbl">До следующего подарка:</div>\
-                            <div class="ac26-timer-val-gold ac26-live-clock">' + tStr.countdown + '</div>\
+                            <div class="ac4-t-lbl">До нового подарка:</div>\
+                            <div class="ac4-t-gold ac4-clock-val">' + clock.timer + '</div>\
                         </div>\
                     </div>\
-                    <div class="ac26-timer-divider"></div>\
-                    <div class="ac26-timer-col">\
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e2e8f0" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>\
+                    <div class="ac4-timer-sep"></div>\
+                    <div class="ac4-timer-col">\
                         <div>\
-                            <div class="ac26-timer-lbl">Сегодня:</div>\
-                            <div class="ac26-timer-val-white">' + tStr.todayText + '</div>\
+                            <div class="ac4-t-lbl">Сегодня:</div>\
+                            <div class="ac4-t-white">' + clock.date + '</div>\
                         </div>\
                     </div>\
                 </div>\
             </div>');
 
-            // 3-колоночная рабочая область
-            var workspace = $('<div class="ac26-workspace"></div>');
-
-            // Левое боковое меню
-            var navItems = [
-                { id: 'calendar', label: 'Календарь', icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>' },
-                { id: 'collections', label: 'Подборки', icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>' },
-                { id: 'favorites', label: 'Избранное', icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>' },
-                { id: 'settings', label: 'Настройки', icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>' },
-                { id: 'about', label: 'О проекте', icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>' }
+            // Боковое меню строго из 4 пунктов
+            var menuDefs = [
+                { id: 'calendar', title: '🎁 Календарь' },
+                { id: 'favorites', title: '❤️ Избранное' },
+                { id: 'settings', title: '⚙️ Настройки' },
+                { id: 'about', title: 'ℹ️ О проекте' }
             ];
 
-            var sidebar = $('<div class="ac26-sidebar"><div class="ac26-nav-list"></div></div>');
-            var navList = sidebar.find('.ac26-nav-list');
-            navItems.forEach(function (item, idx) {
-                var navEl = $('<div class="ac26-nav-item selector ' + (AppState.activeNav === item.id ? 'is-active' : '') + '" data-nav="' + item.id + '" data-idx="' + idx + '">' +
-                    '<div class="ac26-nav-ico">' + item.icon + '</div>' +
-                    '<span>' + item.label + '</span>' +
-                '</div>');
-                navEl.on('hover:enter click', function () {
-                    AppState.activeNav = item.id;
-                    sidebarIdx = idx;
-                    currentFocusZone = (item.id === 'calendar') ? 'grid' : 'subview';
-                    subviewIdx = 0;
-                    SoundFX.click();
+            var menu = $('<div class="ac4-menu"><div class="ac4-menu-items"></div><div class="ac4-menu-hint">Нажмите <b>OK</b> на любой доступный подарок, чтобы распаковать фильм дня.</div></div>');
+            var menuList = menu.find('.ac4-menu-items');
+
+            menuDefs.forEach(function (m, idx) {
+                var btn = $('<div class="ac4-menu-btn selector ' + (Store.section === m.id ? 'is-current' : '') + '">' + m.title + '</div>');
+                btn.on('hover:enter click', function () {
+                    Store.section = m.id;
+                    menuIdx = idx;
+                    zone = (m.id === 'calendar') ? 'grid' : 'panel';
+                    panelIdx = 0;
+                    SoundStudio.playSelect();
                     render();
                     bindController();
                 });
-                navList.append(navEl);
+                menuList.append(btn);
             });
 
-            var centerArea = buildCenterContent();
-            var rightPanel = $('<div class="ac26-right-panel"></div>');
+            var body = $('<div class="ac4-body"></div>');
+            body.append(menu);
+            body.append(buildMainWorkspace());
 
-            workspace.append(sidebar);
-            workspace.append(centerArea);
-            workspace.append(rightPanel);
-
-            // Нижняя панель прогресса и режимов
-            var bottombar = $('<div class="ac26-bottombar">\
-                <div class="ac26-progress-wrap">\
-                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffd166" stroke-width="2"><polyline points="20 12 20 22 4 22 4 12"></polyline><rect x="2" y="7" width="20" height="5"></rect><line x1="12" y1="22" x2="12" y2="7"></line><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"></path><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"></path></svg>\
-                    <div class="ac26-progress-info">\
-                        <div class="ac26-progress-label">Открыто: <b>' + openedCount + ' из 24</b></div>\
-                        <div class="ac26-progress-track"><div class="ac26-progress-fill" style="width:' + pct + '%"></div></div>\
+            // Нижний прогресс-бар на 31 день и 2 переключателя режимов
+            var footer = $('<div class="ac4-footer">\
+                <div class="ac4-prog-wrap">\
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffd166" stroke-width="2"><polyline points="20 12 20 22 4 22 4 12"></polyline><rect x="2" y="7" width="20" height="5"></rect><line x1="12" y1="22" x2="12" y2="7"></line><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"></path><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"></path></svg>\
+                    <div class="ac4-prog-col">\
+                        <div class="ac4-prog-txt">Открыто подарков: <b>' + openedCount + ' из 31</b></div>\
+                        <div class="ac4-prog-bar"><div class="ac4-prog-fill" style="width:' + pct + '%"></div></div>\
                     </div>\
                 </div>\
-                <div class="ac26-modes-wrap">\
-                    <div class="ac26-mode-btn selector btn-test ' + (AppState.testMode ? 'is-active-test' : '') + '">🧪 Тестовый режим</div>\
-                    <div class="ac26-mode-btn selector btn-holiday ' + (!AppState.testMode ? 'is-active-holiday' : '') + '">✓ Праздничный режим</div>\
+                <div class="ac4-modes">\
+                    <div class="ac4-mode-pill selector f-test ' + (Store.testMode ? 'on-test' : '') + '">🧪 Тестовый режим</div>\
+                    <div class="ac4-mode-pill selector f-holiday ' + (!Store.testMode ? 'on-holiday' : '') + '">🎄 Праздничный режим</div>\
                 </div>\
             </div>');
 
-            bottombar.find('.btn-test').on('hover:enter click', function () {
-                AppState.testMode = true;
-                AppState.save();
-                SoundFX.click();
-                Lampa.Noty.show('Включен Тестовый режим: все 24 подарка доступны для открытия');
-                render();
-                bindController();
+            footer.find('.f-test').on('hover:enter click', function () {
+                Store.testMode = true; Store.save(); SoundStudio.playSelect();
+                Lampa.Noty.show('Тестовый режим: доступны все 31 подарок');
+                render(); bindController();
             });
 
-            bottombar.find('.btn-holiday').on('hover:enter click', function () {
-                AppState.testMode = false;
-                AppState.save();
-                SoundFX.click();
-                Lampa.Noty.show('Включен Праздничный режим: подарки открываются по дням декабря');
-                render();
-                bindController();
+            footer.find('.f-holiday').on('hover:enter click', function () {
+                Store.testMode = false; Store.save(); SoundStudio.playSelect();
+                Lampa.Noty.show('Праздничный режим: открытие строго по календарным датам декабря');
+                render(); bindController();
             });
 
-            stage.append(topbar);
-            stage.append(workspace);
-            stage.append(bottombar);
-            root.append(stage);
-
-            updateRightPanel();
+            layout.append(header);
+            layout.append(body);
+            layout.append(footer);
+            app.append(layout);
         }
 
-        // Интеллектуальный контроллер навигации пультом Lampa по всем зонам экрана
+        // Навигация пультом Lampa по сетке 31 дня (8 колонок) и боковому меню
         function bindController() {
             var container = scroll.render();
 
-            function focusCurrentZone() {
+            function applyFocus() {
                 Lampa.Controller.collectionSet(container);
-                if (currentFocusZone === 'sidebar') {
-                    var navs = root.find('.ac26-nav-item');
-                    if (navs.length) Lampa.Controller.collectionFocus(navs[sidebarIdx % navs.length], container);
-                } else if (currentFocusZone === 'grid' && AppState.activeNav === 'calendar') {
-                    var targetGift = root.find('.ac26-gift[data-day="' + AppState.selectedDay + '"]');
-                    if (targetGift.length) Lampa.Controller.collectionFocus(targetGift[0], container);
-                } else if (currentFocusZone === 'right') {
-                    var openBtn = root.find('.ac26-open-btn');
-                    if (openBtn.length) Lampa.Controller.collectionFocus(openBtn[0], container);
-                } else if (currentFocusZone === 'bottom') {
-                    var mBtns = root.find('.ac26-mode-btn');
-                    if (mBtns.length) Lampa.Controller.collectionFocus(mBtns[bottomIdx % mBtns.length], container);
+                if (zone === 'menu') {
+                    var mBtns = app.find('.ac4-menu-btn');
+                    if (mBtns.length) Lampa.Controller.collectionFocus(mBtns[menuIdx % mBtns.length], container);
+                } else if (zone === 'grid' && Store.section === 'calendar') {
+                    var box = app.find('.ac4-box[data-day="' + Store.selectedDay + '"]');
+                    if (box.length) Lampa.Controller.collectionFocus(box[0], container);
+                } else if (zone === 'footer') {
+                    var fBtns = app.find('.ac4-mode-pill');
+                    if (fBtns.length) Lampa.Controller.collectionFocus(fBtns[footerIdx % fBtns.length], container);
                 } else {
-                    var subs = root.find('.sub-sel');
-                    if (subs.length) {
-                        subviewIdx = Math.max(0, Math.min(subviewIdx, subs.length - 1));
-                        Lampa.Controller.collectionFocus(subs[subviewIdx], container);
+                    var pBtns = app.find('.p-sel');
+                    if (pBtns.length) {
+                        panelIdx = Math.max(0, Math.min(panelIdx, pBtns.length - 1));
+                        Lampa.Controller.collectionFocus(pBtns[panelIdx], container);
                     } else {
-                        currentFocusZone = 'sidebar';
-                        focusCurrentZone();
+                        zone = 'menu';
+                        applyFocus();
                     }
                 }
             }
 
             Lampa.Controller.add('content', {
                 toggle: function () {
-                    focusCurrentZone();
+                    applyFocus();
                 },
                 left: function () {
-                    if (currentFocusZone === 'sidebar') {
+                    if (zone === 'menu') {
                         Lampa.Controller.toggle('menu');
-                    } else if (currentFocusZone === 'grid') {
-                        var col = (AppState.selectedDay - 1) % 6;
+                    } else if (zone === 'grid') {
+                        var col = (Store.selectedDay - 1) % 8;
                         if (col === 0) {
-                            currentFocusZone = 'sidebar';
+                            zone = 'menu';
                         } else {
-                            AppState.selectedDay -= 1;
-                            AppState.save();
-                            root.find('.ac26-gift').removeClass('is-selected');
-                            root.find('.ac26-gift[data-day="' + AppState.selectedDay + '"]').addClass('is-selected');
-                            updateRightPanel();
+                            Store.selectedDay -= 1;
+                            Store.save();
                         }
-                        focusCurrentZone();
-                    } else if (currentFocusZone === 'right') {
-                        currentFocusZone = (AppState.activeNav === 'calendar') ? 'grid' : 'subview';
-                        focusCurrentZone();
-                    } else if (currentFocusZone === 'bottom') {
-                        if (bottomIdx > 0) { bottomIdx--; focusCurrentZone(); }
-                        else { currentFocusZone = 'sidebar'; focusCurrentZone(); }
-                    } else if (currentFocusZone === 'subview') {
-                        if (subviewIdx > 0) { subviewIdx--; focusCurrentZone(); }
-                        else { currentFocusZone = 'sidebar'; focusCurrentZone(); }
+                        applyFocus();
+                    } else if (zone === 'footer') {
+                        if (footerIdx > 0) footerIdx--;
+                        else zone = 'menu';
+                        applyFocus();
+                    } else if (zone === 'panel') {
+                        if (panelIdx > 0) panelIdx--;
+                        else zone = 'menu';
+                        applyFocus();
                     }
                 },
                 right: function () {
-                    if (currentFocusZone === 'sidebar') {
-                        currentFocusZone = (AppState.activeNav === 'calendar') ? 'grid' : 'subview';
-                        focusCurrentZone();
-                    } else if (currentFocusZone === 'grid') {
-                        var col = (AppState.selectedDay - 1) % 6;
-                        if (col === 5) {
-                            currentFocusZone = 'right';
-                        } else {
-                            AppState.selectedDay += 1;
-                            AppState.save();
-                            root.find('.ac26-gift').removeClass('is-selected');
-                            root.find('.ac26-gift[data-day="' + AppState.selectedDay + '"]').addClass('is-selected');
-                            updateRightPanel();
+                    if (zone === 'menu') {
+                        zone = (Store.section === 'calendar') ? 'grid' : 'panel';
+                        applyFocus();
+                    } else if (zone === 'grid') {
+                        if (Store.selectedDay < 31) {
+                            Store.selectedDay += 1;
+                            Store.save();
+                            applyFocus();
                         }
-                        focusCurrentZone();
-                    } else if (currentFocusZone === 'bottom') {
-                        if (bottomIdx < 1) { bottomIdx++; focusCurrentZone(); }
-                        else { currentFocusZone = 'right'; focusCurrentZone(); }
-                    } else if (currentFocusZone === 'subview') {
-                        var subs = root.find('.sub-sel');
-                        if (subviewIdx < subs.length - 1) { subviewIdx++; focusCurrentZone(); }
-                        else { currentFocusZone = 'right'; focusCurrentZone(); }
+                    } else if (zone === 'footer') {
+                        if (footerIdx < 1) { footerIdx++; applyFocus(); }
+                    } else if (zone === 'panel') {
+                        var pBtns = app.find('.p-sel');
+                        if (panelIdx < pBtns.length - 1) { panelIdx++; applyFocus(); }
                     }
                 },
                 up: function () {
-                    if (currentFocusZone === 'sidebar') {
-                        sidebarIdx = (sidebarIdx - 1 + 5) % 5;
-                        focusCurrentZone();
-                    } else if (currentFocusZone === 'grid') {
-                        if (AppState.selectedDay > 6) {
-                            AppState.selectedDay -= 6;
-                            AppState.save();
-                            root.find('.ac26-gift').removeClass('is-selected');
-                            root.find('.ac26-gift[data-day="' + AppState.selectedDay + '"]').addClass('is-selected');
-                            updateRightPanel();
-                            focusCurrentZone();
+                    if (zone === 'menu') {
+                        menuIdx = (menuIdx - 1 + 4) % 4;
+                        applyFocus();
+                    } else if (zone === 'grid') {
+                        if (Store.selectedDay > 8) {
+                            Store.selectedDay -= 8;
+                            Store.save();
+                            applyFocus();
                         }
-                    } else if (currentFocusZone === 'bottom') {
-                        currentFocusZone = (AppState.activeNav === 'calendar') ? 'grid' : 'subview';
-                        focusCurrentZone();
-                    } else if (currentFocusZone === 'subview') {
-                        if (subviewIdx > 0) { subviewIdx--; focusCurrentZone(); }
+                    } else if (zone === 'footer') {
+                        zone = (Store.section === 'calendar') ? 'grid' : 'panel';
+                        applyFocus();
+                    } else if (zone === 'panel') {
+                        if (panelIdx > 0) { panelIdx--; applyFocus(); }
                     }
                 },
                 down: function () {
-                    if (currentFocusZone === 'sidebar') {
-                        sidebarIdx = (sidebarIdx + 1) % 5;
-                        focusCurrentZone();
-                    } else if (currentFocusZone === 'grid') {
-                        if (AppState.selectedDay <= 18) {
-                            AppState.selectedDay += 6;
-                            AppState.save();
-                            root.find('.ac26-gift').removeClass('is-selected');
-                            root.find('.ac26-gift[data-day="' + AppState.selectedDay + '"]').addClass('is-selected');
-                            updateRightPanel();
-                            focusCurrentZone();
+                    if (zone === 'menu') {
+                        menuIdx = (menuIdx + 1) % 4;
+                        applyFocus();
+                    } else if (zone === 'grid') {
+                        if (Store.selectedDay + 8 <= 31) {
+                            Store.selectedDay += 8;
+                            Store.save();
+                            applyFocus();
                         } else {
-                            currentFocusZone = 'bottom';
-                            focusCurrentZone();
+                            zone = 'footer';
+                            applyFocus();
                         }
-                    } else if (currentFocusZone === 'right') {
-                        currentFocusZone = 'bottom';
-                        focusCurrentZone();
-                    } else if (currentFocusZone === 'subview') {
-                        var subs = root.find('.sub-sel');
-                        if (subviewIdx < subs.length - 1) { subviewIdx++; focusCurrentZone(); }
-                        else { currentFocusZone = 'bottom'; focusCurrentZone(); }
+                    } else if (zone === 'panel') {
+                        var pBtns = app.find('.p-sel');
+                        if (panelIdx < pBtns.length - 1) { panelIdx++; applyFocus(); }
+                        else { zone = 'footer'; applyFocus(); }
                     }
                 },
                 back: function () {
-                    SoundFX.stopMusic();
+                    SoundStudio.stopMusic();
                     Lampa.Activity.backward();
                 }
             });
@@ -1409,16 +1117,16 @@
         }
 
         this.create = function () {
-            AppState.load();
-            injectStyles();
+            Store.load();
+            injectCSS();
             render();
-            scroll.append(root);
-            runSnowAndSparkles(canvas);
-            if (AppState.music) SoundFX.startMusic();
+            scroll.append(app);
+            startSnowEngine(canvas);
+            if (Store.music) SoundStudio.startMusic();
 
-            timerLoop = setInterval(function () {
-                var t = getTimerStrings();
-                root.find('.ac26-live-clock').text(t.countdown);
+            clockTimer = setInterval(function () {
+                var c = getClockInfo();
+                app.find('.ac4-clock-val').text(c.timer);
             }, 1000);
 
             return this.render();
@@ -1433,27 +1141,27 @@
         };
 
         this.pause = function () {
-            SoundFX.stopMusic();
+            SoundStudio.stopMusic();
         };
 
         this.stop = function () {
-            SoundFX.stopMusic();
+            SoundStudio.stopMusic();
         };
 
         this.destroy = function () {
-            if (timerLoop) clearInterval(timerLoop);
-            SoundFX.stopMusic();
+            if (clockTimer) clearInterval(clockTimer);
+            SoundStudio.stopMusic();
             scroll.destroy();
-            root.remove();
+            app.remove();
         };
     }
 
-    // Регистрация компонента и пункта меню в Lampa
-    function mountMenuButton() {
-        var menu = $('.menu .menu__list').eq(0);
-        if (!menu.length || menu.find('[data-action="' + PLUGIN_ID + '"]').length) return;
+    // Регистрация в манифесте и левом меню Lampa
+    function addLampaMenuEntry() {
+        var list = $('.menu .menu__list').eq(0);
+        if (!list.length || list.find('[data-action="' + PLUGIN_ID + '"]').length) return;
 
-        var item = $('<li class="menu__item selector" data-action="' + PLUGIN_ID + '">\
+        var entry = $('<li class="menu__item selector" data-action="' + PLUGIN_ID + '">\
             <div class="menu__ico">\
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">\
                     <polyline points="20 12 20 22 4 22 4 12"></polyline>\
@@ -1466,7 +1174,7 @@
             <div class="menu__text">Advent 2026</div>\
         </li>');
 
-        item.on('hover:enter click', function () {
+        entry.on('hover:enter click', function () {
             Lampa.Activity.push({
                 url: '',
                 title: 'ADVENT CINEMA AI 2026',
@@ -1475,34 +1183,34 @@
             });
         });
 
-        menu.append(item);
+        list.append(entry);
     }
 
-    function boot() {
+    function bootstrap() {
         if (Lampa.Manifest && Lampa.Manifest.plugins) {
             Lampa.Manifest.plugins = Lampa.Manifest.plugins || [];
             Lampa.Manifest.plugins.push({
                 type: 'other',
-                version: '3.0.0',
+                version: '4.0.0',
                 name: 'ADVENT CINEMA AI 2026',
-                description: 'Новогодний адвент-календарь кино от ANDRPROD',
+                description: 'Новогодний адвент-календарь на 31 день от ANDRPROD',
                 component: PLUGIN_ID
             });
         }
 
-        Lampa.Component.add(PLUGIN_ID, AdventWinterComponent);
-        mountMenuButton();
+        Lampa.Component.add(PLUGIN_ID, Advent31Component);
+        addLampaMenuEntry();
 
         Lampa.Listener.follow('menu', function (e) {
-            if (e.type === 'end') mountMenuButton();
+            if (e.type === 'end') addLampaMenuEntry();
         });
     }
 
     if (window.appready) {
-        boot();
+        bootstrap();
     } else {
         Lampa.Listener.follow('app', function (e) {
-            if (e.type === 'ready') boot();
+            if (e.type === 'ready') bootstrap();
         });
     }
 })();
